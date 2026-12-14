@@ -74,7 +74,7 @@
     "title": "U-Learning",
     "description": "Platform pembelajaran yang mengedepankan kemudahan belajar dari mana saja, kapan saja, dan dengan cara apa saja.",
     "image": "/project/uler.png",
-    "tech_stack": "PHP, Mysql",
+    "tech_stack": "Moodle, php",
     "github_link": "",
     "live_link": "",
     "order": 3
