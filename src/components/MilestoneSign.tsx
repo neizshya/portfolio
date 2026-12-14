@@ -102,10 +102,10 @@ function SignText({
 
   const titleFontSize = isMobile
     ? titleLength > 45
-      ? 0.24
+      ? 0.26
       : titleLength > 22
-        ? 0.29
-        : 0.36
+        ? 0.31
+        : 0.38
     : titleLength > 55
       ? 0.33
       : titleLength > 38
@@ -114,9 +114,9 @@ function SignText({
 
   const fontSize = {
     title: titleFontSize,
-    company: isMobile ? 0.22 : 0.28,
+    company: isMobile ? 0.23 : 0.28,
     description: descLength > 105 ? 0.16 : 0.18,
-    date: isMobile ? 0.19 : 0.2,
+    date: isMobile ? 0.2 : 0.2,
   };
 
   const titleY = isMobile ? dimensions.height * 0.24 : dimensions.height * 0.28;

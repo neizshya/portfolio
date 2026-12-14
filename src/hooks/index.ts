@@ -6,8 +6,8 @@ import { VIEWPORT, SCROLL } from "@/lib/constants";
 import type { ViewportInfo } from "@/types";
 
 export function useViewport(): ViewportInfo {
-  const { viewport } = useThree();
-  const isMobile = viewport.width < VIEWPORT.MOBILE_WIDTH;
+  const { viewport, size } = useThree();
+  const isMobile = size.width < VIEWPORT.MOBILE_SCREEN;
 
   return {
     isMobile,
