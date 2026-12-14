@@ -134,7 +134,7 @@ export default function TouringScene({ scrollProgress }: ScrollProgressProps) {
         performance={{ min: PERFORMANCE.MIN_PERFORMANCE }}
         frameloop="demand"
         gl={{
-          antialias: false,
+          antialias: true,
           powerPreference: "high-performance",
           alpha: false,
           stencil: false,

@@ -21,10 +21,10 @@ export const VIEWPORT = {
 
 export const CAMERA = {
   MOBILE: {
-    Z: 8,
+    Z: 7.5,
     Y: 2.3,
     LOOK_Z: -14,
-    FOV: 68,
+    FOV: 66,
   },
   DESKTOP: {
     Z: 8,
@@ -50,10 +50,10 @@ export const ROAD = {
 
 export const SIGN = {
   MOBILE: {
-    WIDTH: 3.3,
-    HEIGHT: 2.05,
-    POST_HEIGHT: 3.1,
-    X_OFFSET: 2.85,
+    WIDTH: 3.6,
+    HEIGHT: 2.2,
+    POST_HEIGHT: 3.0,
+    X_OFFSET: 2.65,
   },
   DESKTOP: {
     WIDTH: 9.0,
@@ -203,8 +203,8 @@ export const FONTS = {
 } as const;
 
 export const PERFORMANCE = {
-  MOBILE_DPR: [0.5, 1] as [number, number],
-  DESKTOP_DPR: [0.8, 1.5] as [number, number],
+  MOBILE_DPR: [1, 2] as [number, number],
+  DESKTOP_DPR: [1, 2] as [number, number],
   MIN_PERFORMANCE: 0.5,
 } as const;
 
