@@ -28,5 +28,55 @@
     "github_link": "",
     "live_link": "",
     "order": 3
+  },
+  {
+    "id": "4",
+    "title": "Simdiklat",
+    "description": "Sistem Informasi Kediklatan",
+    "image": "/project/simdiklat.png",
+    "tech_stack": "Next JS, Oracle",
+    "github_link": "",
+    "live_link": "",
+    "order": 3
+  },
+  {
+    "id": "5",
+    "title": "SiMola Tubel",
+    "description": "Aplikasi pengelolaan data, monitoring laporan, dan pemantauan anggaran pegawai tugas belajar secara terintegrasi.",
+    "image": "/project/simola.png",
+    "tech_stack": "Next JS, Oracle",
+    "github_link": "",
+    "live_link": "",
+    "order": 3
+  },
+  {
+    "id": "6",
+    "title": "Simfoni",
+    "description": "Aplikasi pengarsipan laporan hasil pelatihan sebagai referensi pengembangan inovasi dan penyusunan kebijakan ASN berkelanjutan",
+    "image": "/project/simfoni.png",
+    "tech_stack": "Next JS, Oracle",
+    "github_link": "",
+    "live_link": "",
+    "order": 3
+  },
+  {
+    "id": "7",
+    "title": "Sijule",
+    "description": "Platform LMS yang memfasilitasi pengembangan kompetensi secara daring bagi ASN untuk belajar kapanpun dan dimanapun.",
+    "image": "/project/sijule.png",
+    "tech_stack": "PHP, Mysql",
+    "github_link": "",
+    "live_link": "",
+    "order": 3
+  },
+  {
+    "id": "8",
+    "title": "U-Learning",
+    "description": "Platform pembelajaran yang mengedepankan kemudahan belajar dari mana saja, kapan saja, dan dengan cara apa saja.",
+    "image": "/project/uler.png",
+    "tech_stack": "PHP, Mysql",
+    "github_link": "",
+    "live_link": "",
+    "order": 3
   }
 ]

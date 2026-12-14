@@ -8,7 +8,7 @@ interface MilestoneSignProps {
   item: ResumeItem;
   index: number;
   isMobile: boolean;
-  maxDisplayDist: number;
+  distance: number;
 }
 
 function getSignDimensions(isMobile: boolean): SignDimensions {
@@ -26,17 +26,16 @@ export function MilestoneSign({
   item,
   index,
   isMobile,
-  maxDisplayDist,
+  distance,
 }: MilestoneSignProps) {
-  const displayDist = Math.min(item.distance, maxDisplayDist);
   const dimensions = getSignDimensions(isMobile);
   const xPos = index % 2 === 0 ? -dimensions.xOffset : dimensions.xOffset;
 
   return (
-    <group key={item.id} position={[xPos, 0, -displayDist]}>
+    <group position={[xPos, 0, -distance]}>
       <SignBoard dimensions={dimensions} item={item} isMobile={isMobile} />
       <SignPost dimensions={dimensions} />
-      <PostBase />
+      <PostBase isMobile={isMobile} />
     </group>
   );
 }
@@ -98,47 +97,74 @@ function SignText({
   isMobile: boolean;
   yPos: number;
 }) {
+  const titleLength = item.title.length;
+  const descLength = item.description.length;
+
+  const titleFontSize = isMobile
+    ? titleLength > 45
+      ? 0.24
+      : titleLength > 22
+        ? 0.29
+        : 0.36
+    : titleLength > 55
+      ? 0.33
+      : titleLength > 38
+        ? 0.38
+        : 0.45;
+
   const fontSize = {
-    title: isMobile ? 0.35 : 0.45,
-    company: isMobile ? 0.25 : 0.3,
-    description: 0.18,
-    date: isMobile ? 0.18 : 0.2,
+    title: titleFontSize,
+    company: isMobile ? 0.22 : 0.28,
+    description: descLength > 105 ? 0.16 : 0.18,
+    date: isMobile ? 0.19 : 0.2,
   };
+
+  const titleY = isMobile ? dimensions.height * 0.24 : dimensions.height * 0.28;
+  const companyY = isMobile
+    ? -dimensions.height * 0.12
+    : dimensions.height * 0.05;
+  const descriptionY = -dimensions.height * 0.08;
+  const dateY = isMobile
+    ? -dimensions.height * 0.42
+    : -dimensions.height * 0.44;
+  const textMaxWidth = dimensions.width - (isMobile ? 0.3 : 0.8);
 
   return (
     <group scale={dimensions.scale} position={[0, yPos, 0.08]}>
       <Text
-        position={[0, dimensions.height * 0.25, 0]}
+        position={[0, titleY, 0]}
         fontSize={fontSize.title}
         color={COLORS.SIGN_TITLE}
         anchorX="center"
         anchorY="middle"
-        maxWidth={dimensions.width - 0.5}
-        lineHeight={1.1}
+        textAlign="center"
+        maxWidth={textMaxWidth}
+        lineHeight={1.12}
         font={FONTS.INTER_BOLD}
       >
         {item.title}
       </Text>
 
       <Text
-        position={[0, 0, 0]}
+        position={[0, companyY, 0]}
         fontSize={fontSize.company}
         color={COLORS.SIGN_COMPANY}
         anchorX="center"
         anchorY="middle"
-        maxWidth={dimensions.width - 0.5}
+        textAlign="center"
+        maxWidth={textMaxWidth}
       >
         {item.company}
       </Text>
 
       {!isMobile && (
         <Text
-          position={[0, -dimensions.height * 0.2, 0]}
+          position={[0, descriptionY, 0]}
           fontSize={fontSize.description}
           color={COLORS.SIGN_DESCRIPTION}
           anchorX="center"
           anchorY="top"
-          maxWidth={dimensions.width - 1.5}
+          maxWidth={dimensions.width - 1.0}
           textAlign="center"
           lineHeight={1.2}
         >
@@ -147,11 +173,7 @@ function SignText({
       )}
 
       <Text
-        position={[
-          0,
-          isMobile ? -dimensions.height * 0.28 : -dimensions.height * 0.42,
-          0,
-        ]}
+        position={[0, dateY, 0]}
         fontSize={fontSize.date}
         color={COLORS.SIGN_DATE}
         anchorX="center"
@@ -182,10 +204,13 @@ function SignPost({ dimensions }: { dimensions: SignDimensions }) {
   );
 }
 
-function PostBase() {
+function PostBase({ isMobile }: { isMobile: boolean }) {
+  const size = isMobile ? 0.5 : 0.8;
+  const height = isMobile ? 0.3 : 0.4;
+
   return (
-    <mesh position={[0, 0.2, -0.2]} receiveShadow>
-      <boxGeometry args={[0.8, 0.4, 0.8]} />
+    <mesh position={[0, height / 2, -0.2]} receiveShadow>
+      <boxGeometry args={[size, height, size]} />
       <meshStandardMaterial color={COLORS.POST_BASE} />
     </mesh>
   );

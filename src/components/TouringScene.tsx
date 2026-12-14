@@ -1,38 +1,41 @@
 "use client";
-import { useRef, Suspense } from "react";
+import { useRef, useMemo, Suspense } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Stars, Environment } from "@react-three/drei";
+import { Environment } from "@react-three/drei";
 import { MotorcycleModel } from "./MotorcycleModel";
 import { MilestoneSign } from "./MilestoneSign";
+import { SakuraPetals } from "./SakuraPetals";
 import Road from "./Road";
+import * as THREE from "three";
 import { Group } from "three";
 import Landscape from "./landscape";
 import { useViewport, useIsMobile } from "@/hooks";
 import {
-  SCENE_CONFIG,
   CAMERA,
   LIGHTING,
-  STARS,
   COLORS,
   ANIMATION,
   PERFORMANCE,
+  getMilestoneDistance,
+  getJourneyMetrics,
 } from "@/lib/constants";
 import type { ResumeItem, ScrollProgressProps } from "@/types";
 import milestonesData from "@/data/milestones.json";
 
-function Milestones() {
+const milestones = milestonesData as ResumeItem[];
+
+function Milestones({ items }: { items: ResumeItem[] }) {
   const { isMobile } = useViewport();
-  const maxDisplayDist = Math.max(10, SCENE_CONFIG.TRAVEL - 8);
 
   return (
     <>
-      {milestonesData.map((item: ResumeItem, index: number) => (
+      {items.map((item, index) => (
         <MilestoneSign
-          key={item.id}
+          key={item.id ?? `milestone-${index}`}
           item={item}
           index={index}
           isMobile={isMobile}
-          maxDisplayDist={maxDisplayDist}
+          distance={getMilestoneDistance(index)}
         />
       ))}
     </>
@@ -85,9 +88,11 @@ function BikeFallback() {
 
 function WorldMover({
   scrollProgress,
+  travel,
   children,
 }: {
   scrollProgress: number;
+  travel: number;
   children: React.ReactNode;
 }) {
   const groupRef = useRef<Group>(null);
@@ -98,7 +103,7 @@ function WorldMover({
   useFrame(() => {
     if (groupRef.current) {
       const normalizedProgress = Math.max(0, Math.min(1, scrollProgress));
-      targetZ.current = normalizedProgress * SCENE_CONFIG.TRAVEL;
+      targetZ.current = normalizedProgress * travel;
 
       currentZ.current +=
         (targetZ.current - currentZ.current) * ANIMATION.SCROLL_LERP_FACTOR;
@@ -113,9 +118,15 @@ function WorldMover({
 
 export default function TouringScene({ scrollProgress }: ScrollProgressProps) {
   const isMobile = useIsMobile();
+  const { roadLength, travel, billboardDistance } = getJourneyMetrics(
+    milestones.length
+  );
 
   return (
-    <div className={`h-screen w-full bg-${COLORS.BACKGROUND}`}>
+    <div
+      className="h-screen w-full"
+      style={{ backgroundColor: COLORS.BACKGROUND }}
+    >
       <Canvas
         shadows="basic"
         camera={{ fov: isMobile ? CAMERA.MOBILE.FOV : CAMERA.DESKTOP.FOV }}
@@ -132,24 +143,86 @@ export default function TouringScene({ scrollProgress }: ScrollProgressProps) {
           failIfMajorPerformanceCaveat: false,
         }}
         onCreated={({ gl }) => {
-          gl.setClearColor("#1a1a2e");
+          gl.setClearColor(COLORS.SKY_HORIZON);
         }}
       >
+        <fog attach="fog" args={[COLORS.FOG, 50, 185]} />
         <Suspense fallback={null}>
           <JourneyCamera />
+          <SunsetSky />
           <SceneLighting isMobile={isMobile} />
-          <Environment preset="night" background={false} />
+          <Environment preset="sunset" background={false} />
 
-          <WorldMover scrollProgress={scrollProgress}>
-            <Landscape />
-            <Road />
-            <Milestones />
+          <WorldMover scrollProgress={scrollProgress} travel={travel}>
+            <Landscape roadLength={roadLength} />
+            <Road billboardDistance={billboardDistance} />
+            <Milestones items={milestones} />
           </WorldMover>
 
+          <SakuraPetals isMobile={isMobile} />
           <BikeWrapper />
         </Suspense>
       </Canvas>
     </div>
+  );
+}
+
+function SunsetSky() {
+  const skyUniforms = useMemo(
+    () => ({
+      uHorizon: { value: new THREE.Color(COLORS.SKY_HORIZON) },
+      uMid: { value: new THREE.Color(COLORS.SKY_MID) },
+      uZenith: { value: new THREE.Color(COLORS.SKY_ZENITH) },
+    }),
+    []
+  );
+
+  return (
+    <group>
+      <mesh>
+        <sphereGeometry args={[240, 24, 16]} />
+        <shaderMaterial
+          side={THREE.BackSide}
+          depthWrite={false}
+          fog={false}
+          uniforms={skyUniforms}
+          vertexShader={`
+            varying vec3 vWorldPos;
+            void main() {
+              vec4 worldPosition = modelMatrix * vec4(position, 1.0);
+              vWorldPos = worldPosition.xyz;
+              gl_Position = projectionMatrix * viewMatrix * worldPosition;
+            }
+          `}
+          fragmentShader={`
+            uniform vec3 uHorizon;
+            uniform vec3 uMid;
+            uniform vec3 uZenith;
+            varying vec3 vWorldPos;
+            void main() {
+              float h = clamp(normalize(vWorldPos).y, 0.0, 1.0);
+              vec3 lowToMid = mix(uHorizon, uMid, smoothstep(0.0, 0.28, h));
+              vec3 skyColor = mix(lowToMid, uZenith, smoothstep(0.22, 0.78, h));
+              gl_FragColor = vec4(skyColor, 1.0);
+            }
+          `}
+        />
+      </mesh>
+
+      <mesh position={[0, 15, -190]}>
+        <circleGeometry args={[12, 32]} />
+        <meshBasicMaterial color={COLORS.SUN_DISC} fog={false} />
+      </mesh>
+      <mesh position={[0, 15, -191]}>
+        <circleGeometry args={[21, 32]} />
+        <meshBasicMaterial
+          color={COLORS.SUN_HALO}
+          transparent
+          opacity={0.32}
+          fog={false}
+        />
+      </mesh>
+    </group>
   );
 }
 
@@ -158,11 +231,12 @@ function SceneLighting({ isMobile }: { isMobile: boolean }) {
     ? LIGHTING.DIRECTIONAL.shadow.MOBILE
     : LIGHTING.DIRECTIONAL.shadow.DESKTOP;
 
-  const starsCount = isMobile ? STARS.MOBILE_COUNT : STARS.DESKTOP_COUNT;
-
   return (
     <>
-      <ambientLight intensity={LIGHTING.AMBIENT_INTENSITY} />
+      <ambientLight
+        color={LIGHTING.AMBIENT_COLOR}
+        intensity={LIGHTING.AMBIENT_INTENSITY}
+      />
       <hemisphereLight
         args={[
           LIGHTING.HEMISPHERE.sky,
@@ -172,6 +246,7 @@ function SceneLighting({ isMobile }: { isMobile: boolean }) {
       />
       <directionalLight
         castShadow
+        color={LIGHTING.DIRECTIONAL.color}
         position={LIGHTING.DIRECTIONAL.position}
         intensity={LIGHTING.DIRECTIONAL.intensity}
         shadow-mapSize-width={shadowMapSize}
@@ -181,18 +256,10 @@ function SceneLighting({ isMobile }: { isMobile: boolean }) {
         shadow-camera-top={10}
         shadow-camera-bottom={-10}
       />
-      <spotLight
-        position={LIGHTING.SPOTLIGHT.position}
-        intensity={LIGHTING.SPOTLIGHT.intensity}
-        angle={LIGHTING.SPOTLIGHT.angle}
-        penumbra={LIGHTING.SPOTLIGHT.penumbra}
-      />
-      <Stars
-        radius={STARS.RADIUS}
-        depth={STARS.DEPTH}
-        count={starsCount}
-        factor={STARS.FACTOR}
-        fade
+      <directionalLight
+        color={LIGHTING.SUN_RIM.color}
+        position={LIGHTING.SUN_RIM.position}
+        intensity={LIGHTING.SUN_RIM.intensity}
       />
     </>
   );

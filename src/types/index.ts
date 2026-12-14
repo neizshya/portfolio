@@ -1,15 +1,22 @@
 import { Group } from "three";
 import { RefObject } from "react";
 
-// Database Types
 export interface ResumeItem {
-  id: string;
+  id?: string;
   title: string;
   company: string;
   date: string;
   description: string;
-  distance: number;
+  distance?: number;
   type?: string;
+}
+
+export interface JourneyMetrics {
+  milestoneCount: number;
+  roadLength: number;
+  travel: number;
+  billboardDistance: number;
+  scrollHeightVh: number;
 }
 
 export interface Project {
@@ -23,7 +30,6 @@ export interface Project {
   order: number;
 }
 
-// Component Props
 export interface ScrollProgressProps {
   scrollProgress: number;
 }
@@ -37,21 +43,29 @@ export interface SignDimensions {
   scale: number;
 }
 
+export type BuildingVariant = "machiya" | "pagoda" | "urban";
+
 export interface LandscapeObject {
   pos: [number, number, number];
   scale: number;
   rot?: number;
 }
 
-export interface SceneryData {
-  trees: LandscapeObject[];
-  mountains: Required<LandscapeObject>[];
+export interface BuildingObject {
+  pos: [number, number, number];
+  scale: number;
+  rot: number;
+  variant: BuildingVariant;
+  floors: number;
 }
 
-// Refs
+export interface SceneryData {
+  trees: LandscapeObject[];
+  buildings: BuildingObject[];
+}
+
 export type GroupRef = RefObject<Group>;
 
-// Viewport
 export interface ViewportInfo {
   isMobile: boolean;
   width: number;

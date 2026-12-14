@@ -12,11 +12,19 @@ import {
   FONTS,
 } from "@/lib/constants";
 
-function generateDashPositions(totalLength: number): { z: number }[] {
-  const dashCount = Math.floor(totalLength / ROAD.DASH_SPACING);
-  return Array.from({ length: dashCount }, (_, i) => ({
-    z: SCENE_CONFIG.BUFFER_LENGTH - i * ROAD.DASH_SPACING - 3,
-  }));
+function generateDashPositions(billboardDistance: number): { z: number }[] {
+  const dashes: { z: number }[] = [];
+  const stopZ = -billboardDistance + ROAD.DASH_LENGTH;
+
+  for (
+    let z = SCENE_CONFIG.BUFFER_LENGTH - 3;
+    z >= stopZ;
+    z -= ROAD.DASH_SPACING
+  ) {
+    dashes.push({ z });
+  }
+
+  return dashes;
 }
 
 function RoadSurface({
@@ -74,9 +82,9 @@ function RoadCurb({
   );
 }
 
-function EndBillboard() {
+function EndBillboard({ distance }: { distance: number }) {
   return (
-    <group position={[0, 0, -SCENE_CONFIG.TRAVEL]}>
+    <group position={[0, 0, -distance]}>
       <BillboardPoles />
       <BillboardSign />
       <BillboardLight />
@@ -164,15 +172,23 @@ function BillboardLight() {
   );
 }
 
-export default function Road(props: ThreeElements["group"]) {
+type RoadProps = ThreeElements["group"] & {
+  billboardDistance?: number;
+};
+
+export default function Road({
+  billboardDistance = SCENE_CONFIG.TRAVEL,
+  ...props
+}: RoadProps) {
   const { isMobile } = useViewport();
   const width = isMobile ? ROAD.MOBILE_WIDTH : ROAD.DESKTOP_WIDTH;
   const curbWidth = isMobile ? ROAD.CURB.MOBILE_WIDTH : ROAD.CURB.DESKTOP_WIDTH;
 
-  const totalLength = SCENE_CONFIG.ROAD_LENGTH + SCENE_CONFIG.BUFFER_LENGTH;
-  const zPos = (SCENE_CONFIG.BUFFER_LENGTH - SCENE_CONFIG.ROAD_LENGTH) / 2;
+  // Terminate road geometry directly under the EndBillboard at -billboardDistance.
+  const totalLength = billboardDistance + SCENE_CONFIG.BUFFER_LENGTH;
+  const zPos = (SCENE_CONFIG.BUFFER_LENGTH - billboardDistance) / 2;
 
-  const dashes = generateDashPositions(totalLength);
+  const dashes = generateDashPositions(billboardDistance);
 
   return (
     <group {...props}>
@@ -194,7 +210,13 @@ export default function Road(props: ThreeElements["group"]) {
         totalLength={totalLength}
       />
 
-      <EndBillboard />
+      <RoadCurb
+        position={[0, 0.1, -billboardDistance]}
+        width={width + curbWidth + 1}
+        totalLength={curbWidth}
+      />
+
+      <EndBillboard distance={billboardDistance} />
     </group>
   );
 }

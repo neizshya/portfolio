@@ -3,7 +3,8 @@ import { useRef } from "react";
 import SceneLoader from "@/components/SceneLoader";
 import Projects from "@/components/Projects";
 import { useJourneyScroll } from "@/hooks";
-import { SCROLL } from "@/lib/constants";
+import { SCROLL, getJourneyMetrics } from "@/lib/constants";
+import milestonesData from "@/data/milestones.json";
 
 function Header({ isVisible }: { isVisible: boolean }) {
   const opacity = isVisible ? "opacity-100" : "opacity-0";
@@ -30,8 +31,9 @@ function Header({ isVisible }: { isVisible: boolean }) {
 
 export default function Home() {
   const mainRef = useRef<HTMLElement>(null);
+  const { scrollHeightVh } = getJourneyMetrics(milestonesData.length);
   const { scrollProgress, isHeaderVisible, canScrollToProjects } =
-    useJourneyScroll();
+    useJourneyScroll(scrollHeightVh / 100);
 
   const projectsOpacity = canScrollToProjects
     ? "opacity-100"
@@ -50,7 +52,7 @@ export default function Home() {
       <Header isVisible={isHeaderVisible} />
 
       <div
-        style={{ height: "500vh" }}
+        style={{ height: `${scrollHeightVh}vh` }}
         className="w-full relative z-10"
         aria-hidden="true"
       />

@@ -22,9 +22,9 @@ export default function SceneLoader({ scrollProgress }: SceneLoaderProps) {
   return (
     <>
       {isLoading && (
-        <div className="h-screen w-full bg-gray-900 flex items-center justify-center">
+        <div className="h-screen w-full bg-[#2b2233] flex items-center justify-center">
           <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-green-400 mb-4"></div>
+            <div className="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-amber-300 mb-4"></div>
             <p className="text-white text-xl font-mono">
               Loading Experience...
             </p>

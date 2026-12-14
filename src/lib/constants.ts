@@ -1,23 +1,30 @@
-// Scene Configuration
+import type { JourneyMetrics } from "@/types";
+
 export const SCENE_CONFIG = {
   ROAD_LENGTH: 220,
-  TRAVEL: 170, // ROAD_LENGTH - 50
+  TRAVEL: 170,
   BUFFER_LENGTH: 20,
 } as const;
 
-// Viewport Breakpoints
+export const MILESTONE_LAYOUT = {
+  START_DISTANCE: 35,
+  SPACING: 28,
+  END_CLEARANCE: 35,
+  END_STOP_OFFSET: 8.5,
+  ROAD_TAIL_BUFFER: 50,
+} as const;
+
 export const VIEWPORT = {
   MOBILE_WIDTH: 5,
   MOBILE_SCREEN: 768,
 } as const;
 
-// Camera Settings
 export const CAMERA = {
   MOBILE: {
-    Z: 6,
-    Y: 2.2,
-    LOOK_Z: -12,
-    FOV: 65,
+    Z: 8,
+    Y: 2.3,
+    LOOK_Z: -14,
+    FOV: 68,
   },
   DESKTOP: {
     Z: 8,
@@ -28,7 +35,6 @@ export const CAMERA = {
   LOOK_Y: 1.5,
 } as const;
 
-// Road Configuration
 export const ROAD = {
   MOBILE_WIDTH: 3.5,
   DESKTOP_WIDTH: 6,
@@ -42,13 +48,12 @@ export const ROAD = {
   },
 } as const;
 
-// Sign/Milestone Configuration
 export const SIGN = {
   MOBILE: {
-    WIDTH: 4.5,
-    HEIGHT: 2.3,
-    POST_HEIGHT: 3.5,
-    X_OFFSET: 2.3,
+    WIDTH: 3.3,
+    HEIGHT: 2.05,
+    POST_HEIGHT: 3.1,
+    X_OFFSET: 2.85,
   },
   DESKTOP: {
     WIDTH: 9.0,
@@ -62,7 +67,6 @@ export const SIGN = {
   },
 } as const;
 
-// Billboard Configuration
 export const BILLBOARD = {
   WIDTH: 10,
   HEIGHT: 4,
@@ -71,29 +75,40 @@ export const BILLBOARD = {
   POLE_RADIUS: 0.2,
 } as const;
 
-// Colors
 export const COLORS = {
   SIGN_BACKGROUND: "#0b5fff",
-  SIGN_FRAME: "#0a0a0a",
+  SIGN_FRAME: "#1a1620",
   SIGN_TITLE: "#fff",
   SIGN_COMPANY: "#ffdd00",
   SIGN_DESCRIPTION: "#e6efe6",
   SIGN_DATE: "#d0d0d0",
-  POST: "#222",
-  POST_BASE: "#444",
-  ROAD_SURFACE: "#0a0a0a",
-  ROAD_DASH: "#606060",
+  POST: "#2e2830",
+  POST_BASE: "#4b424d",
+  ROAD_SURFACE: "#221e26",
+  ROAD_DASH: "#d8cfc4",
   CURB: "#c36d37",
   BILLBOARD_RED: "#aa0000",
-  TREE_TRUNK: "#2b2b2b",
-  TREE_DARK: "#1a3c30",
-  TREE_LIGHT: "#255240",
-  MOUNTAIN: "#0f1520",
-  GROUND: "#050505",
-  BACKGROUND: "gray-900",
+  SKY_ZENITH: "#342c4c",
+  SKY_MID: "#a6546a",
+  SKY_HORIZON: "#f29b63",
+  SUN_DISC: "#ffe3a8",
+  SUN_HALO: "#ff9e64",
+  FOG: "#c87568",
+  SAKURA_TRUNK: "#4a3228",
+  SAKURA_DARK: "#eb8fb0",
+  SAKURA_MID: "#f7bfd2",
+  SAKURA_LIGHT: "#ffe3ec",
+  BUILDING_WOOD: "#3f2e2b",
+  BUILDING_PLASTER: "#e6dacb",
+  BUILDING_ROOF: "#242732",
+  BUILDING_VERMILION: "#a63d2f",
+  BUILDING_CONCRETE: "#9e9094",
+  BUILDING_WINDOW_LIT: "#ffd27d",
+  BUILDING_WINDOW_DARK: "#2d2836",
+  GROUND: "#2b2128",
+  BACKGROUND: "#2b2233",
 } as const;
 
-// Material Properties
 export const MATERIALS = {
   SIGN: {
     roughness: 0.25,
@@ -117,66 +132,64 @@ export const MATERIALS = {
   },
 } as const;
 
-// Light Configuration
 export const LIGHTING = {
-  AMBIENT_INTENSITY: 0.2,
+  AMBIENT_INTENSITY: 0.55,
+  AMBIENT_COLOR: "#ffd6b8",
   HEMISPHERE: {
-    sky: 0xcfe8ff,
-    ground: 0x000000,
-    intensity: 0.6,
+    sky: 0xffb685,
+    ground: 0x3b2833,
+    intensity: 0.9,
   },
   DIRECTIONAL: {
-    position: [6, 10, 6] as [number, number, number],
-    intensity: 1.2,
+    position: [10, 14, 10] as [number, number, number],
+    color: "#ffc078",
+    intensity: 1.5,
     shadow: {
       MOBILE: 512,
       DESKTOP: 1024,
     },
   },
-  SPOTLIGHT: {
-    position: [-6, 4, 6] as [number, number, number],
-    intensity: 0.5,
-    angle: 0.6,
-    penumbra: 0.3,
+  SUN_RIM: {
+    position: [-8, 9, -28] as [number, number, number],
+    color: "#ff8c5a",
+    intensity: 0.8,
   },
 } as const;
 
-// Stars Configuration
-export const STARS = {
-  MOBILE_COUNT: 1000, // Reduced from 2000
-  DESKTOP_COUNT: 1500, // Reduced from 3000
-  RADIUS: 100,
-  DEPTH: 50,
-  FACTOR: 4,
+export const PETALS = {
+  MOBILE_COUNT: 110,
+  DESKTOP_COUNT: 220,
+  SPREAD_X: 34,
+  SPREAD_Z: 55,
+  MIN_Y: 0.15,
+  MAX_Y: 13,
+  COLORS: ["#ffb7c5", "#ffd1dc", "#f79bb4", "#ffe6ee"] as const,
 } as const;
 
-// Landscape Configuration
 export const LANDSCAPE = {
-  TREE_COUNT: 50, // Reduced from 80
-  MOUNTAIN_COUNT: 25, // Reduced from 40
+  TREE_COUNT: 56,
+  BUILDING_COUNT: 34,
   TREE: {
-    MIN_DISTANCE: 5,
+    MIN_DISTANCE: 6.5,
     MAX_DISTANCE: 15,
-    MIN_SCALE: 0.5,
-    MAX_SCALE: 1.0,
+    MIN_SCALE: 0.85,
+    MAX_SCALE: 1.35,
   },
-  MOUNTAIN: {
-    MIN_DISTANCE: 20,
-    MAX_DISTANCE: 60,
-    MIN_SCALE: 5,
-    MAX_SCALE: 20,
+  BUILDING: {
+    MIN_DISTANCE: 17,
+    MAX_DISTANCE: 34,
+    MIN_SCALE: 1.0,
+    MAX_SCALE: 1.45,
   },
   GROUND_SIZE: 500,
 } as const;
 
-// Animation Configuration
 export const ANIMATION = {
   BIKE_WOBBLE_SPEED: 2,
   BIKE_WOBBLE_AMOUNT: 0.03,
   SCROLL_LERP_FACTOR: 0.05,
 } as const;
 
-// Scroll Configuration
 export const SCROLL = {
   JOURNEY_HEIGHT_MULTIPLIER: 5,
   HEADER_HIDE_THRESHOLD: 0.7,
@@ -184,15 +197,48 @@ export const SCROLL = {
   TRANSITION_DURATION: "duration-500",
 } as const;
 
-// Font URL
 export const FONTS = {
   INTER_BOLD:
     "https://fonts.gstatic.com/s/inter/v12/UcCO3FwrK3iLTeHuS_fvQtMwCp50KnMw2boKoduKmMEVuLyfAZ9hjp-Ek-_EeA.woff",
 } as const;
 
-// Performance Configuration
 export const PERFORMANCE = {
-  MOBILE_DPR: [0.5, 1] as [number, number], // Reduced from 0.8
-  DESKTOP_DPR: [0.8, 1.5] as [number, number], // Reduced from [1, 2]
+  MOBILE_DPR: [0.5, 1] as [number, number],
+  DESKTOP_DPR: [0.8, 1.5] as [number, number],
   MIN_PERFORMANCE: 0.5,
 } as const;
+
+export function getMilestoneDistance(index: number): number {
+  return MILESTONE_LAYOUT.START_DISTANCE + index * MILESTONE_LAYOUT.SPACING;
+}
+
+export function getJourneyMetrics(milestoneCount: number): JourneyMetrics {
+  const lastMilestoneDistance =
+    milestoneCount > 0
+      ? getMilestoneDistance(milestoneCount - 1)
+      : MILESTONE_LAYOUT.START_DISTANCE;
+
+  const billboardDistance = Math.max(
+    SCENE_CONFIG.TRAVEL,
+    lastMilestoneDistance + MILESTONE_LAYOUT.END_CLEARANCE
+  );
+
+  // Scroll freezes at PROJECTS_SHOW_THRESHOLD, so scale travel to stop END_STOP_OFFSET before the end billboard.
+  const travel =
+    (billboardDistance - MILESTONE_LAYOUT.END_STOP_OFFSET) /
+    SCROLL.PROJECTS_SHOW_THRESHOLD;
+
+  const roadLength = billboardDistance + MILESTONE_LAYOUT.ROAD_TAIL_BUFFER;
+  const scaleRatio = billboardDistance / SCENE_CONFIG.TRAVEL;
+  const scrollHeightVh = Math.round(
+    SCROLL.JOURNEY_HEIGHT_MULTIPLIER * 100 * scaleRatio
+  );
+
+  return {
+    milestoneCount,
+    roadLength,
+    travel,
+    billboardDistance,
+    scrollHeightVh,
+  };
+}
