@@ -4,17 +4,17 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: {
     default:
-      "Mochamad Nurul Adzan (M. Nurul Adzan) - Frontend Developer Portfolio",
+      "Mochamad Nurul Adzan (M. Nurul Adzan) - Fullstack Developer Portfolio",
     template: "%s | Mochamad Nurul Adzan",
   },
   description:
-    "Mochamad Nurul Adzan (M. Nurul Adzan, Nurul Adzan) - Frontend Developer and Touring Enthusiast. Interactive 3D portfolio showcasing React, Next.js, TypeScript, and Three.js projects. View my web development work including e-commerce platforms, helpdesk systems, and modern web applications.",
+    "Mochamad Nurul Adzan (M. Nurul Adzan, Nurul Adzan) - Fullstack Developer and Touring Enthusiast. Interactive 3D portfolio showcasing React, Next.js, TypeScript, and Three.js projects. View my web development work including e-commerce platforms, helpdesk systems, and modern web applications.",
   keywords: [
     "Mochamad Nurul Adzan",
     "M. Nurul Adzan",
     "Nurul Adzan",
     "Neizshya",
-    "Frontend Developer",
+    "Fullstack Developer",
     "Web Developer Indonesia",
     "React Developer",
     "Next.js Developer",
@@ -47,9 +47,9 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://m-nurul-a.tech/",
     siteName: "Mochamad Nurul Adzan Portfolio",
-    title: "Mochamad Nurul Adzan - Frontend Developer & Touring Enthusiast",
+    title: "Mochamad Nurul Adzan - Fullstack Developer & Touring Enthusiast",
     description:
-      "Interactive 3D portfolio showcasing frontend development projects by Mochamad Nurul Adzan. Specializing in React, Next.js, TypeScript, and Three.js.",
+      "Interactive 3D portfolio showcasing Fullstack development projects by Mochamad Nurul Adzan. Specializing in React, Next.js, TypeScript, and Three.js.",
     images: [
       {
         url: "/og-image.png",
@@ -77,16 +77,16 @@ export default function RootLayout({
     alternateName: ["M. Nurul Adzan", "Nurul Adzan", "Neizshya"],
     url: "https://neizshya-portfolio.vercel.app",
     image: "https://neizshya-portfolio.vercel.app/og-image.png",
-    jobTitle: "Frontend Developer",
+    jobTitle: "Fullstack Developer",
     description:
-      "Frontend Developer and Touring Enthusiast specializing in React, Next.js, TypeScript, and Three.js",
+      "Fullstack Developer and Touring Enthusiast specializing in React, Next.js, TypeScript, and Three.js",
     knowsAbout: [
       "React",
       "Next.js",
       "TypeScript",
       "Three.js",
       "JavaScript",
-      "Frontend Development",
+      "Fullstack Development",
       "Web Development",
       "UI/UX",
       "3D Web Graphics",

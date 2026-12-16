@@ -2,10 +2,10 @@ import { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Mochamad Nurul Adzan - Frontend Developer Portfolio",
+    name: "Mochamad Nurul Adzan - Fullstack Developer Portfolio",
     short_name: "M. Nurul Adzan",
     description:
-      "Interactive 3D portfolio showcasing frontend development projects by Mochamad Nurul Adzan",
+      "Interactive 3D portfolio showcasing Fullstack development projects by Mochamad Nurul Adzan",
     start_url: "/",
     display: "standalone",
     background_color: "#1a1a2e",

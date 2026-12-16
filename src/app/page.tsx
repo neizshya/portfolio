@@ -17,7 +17,7 @@ function Header({ isVisible }: { isVisible: boolean }) {
         M. NURUL ADZAN
       </h1>
       <p className="text-lg sm:text-base md:text-lg lg:text-xl text-green-400 font-mono mt-1 sm:mt-2">
-        Frontend Developer // Touring Enthusiast
+        Fullstack Developer // Touring Enthusiast
       </p>
       <div
         className="mt-1 sm:mt-2 md:mt-4 text-[15px] sm:text-xs md:text-sm opacity-70"
