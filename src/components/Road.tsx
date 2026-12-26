@@ -80,6 +80,7 @@ function RoadDashes({ dashes }: { dashes: { z: number }[] }) {
       ref={meshRef}
       args={[geometry, undefined, dashes.length]}
       receiveShadow
+      frustumCulled={false}
     >
       <meshStandardMaterial
         color={COLORS.ROAD_DASH}
