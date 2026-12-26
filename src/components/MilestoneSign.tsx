@@ -62,6 +62,7 @@ function SignBoard({
           color={COLORS.SIGN_BACKGROUND}
           roughness={MATERIALS.SIGN.roughness}
           metalness={MATERIALS.SIGN.metalness}
+          envMapIntensity={MATERIALS.SIGN.envMapIntensity}
         />
       </mesh>
 

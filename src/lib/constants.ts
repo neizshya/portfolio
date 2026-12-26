@@ -111,8 +111,9 @@ export const COLORS = {
 
 export const MATERIALS = {
   SIGN: {
-    roughness: 0.25,
-    metalness: 0.06,
+    roughness: 0.9,
+    metalness: 0,
+    envMapIntensity: 0.15,
   },
   FRAME: {
     roughness: 0.6,
