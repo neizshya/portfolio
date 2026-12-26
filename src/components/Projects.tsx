@@ -46,7 +46,13 @@ function ProjectLinks({ project }: { project: Project }) {
   );
 }
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({
+  project,
+  isTopRow,
+}: {
+  project: Project;
+  isTopRow: boolean;
+}) {
   return (
     <article
       className={`group ${COLORS_CSS.card} rounded-xl overflow-hidden ${EFFECTS.shadow} ${EFFECTS.transition} ${EFFECTS.hoverLift}`}
@@ -62,6 +68,7 @@ function ProjectCard({ project }: { project: Project }) {
             alt={`${project.title} - ${project.description}`}
             fill
             sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+            loading={isTopRow ? "eager" : "lazy"}
             className={`object-cover ${EFFECTS.hoverScale}`}
             itemProp="image"
           />
@@ -117,8 +124,12 @@ export default function Projects() {
         <SectionHeader />
 
         <div className={LAYOUT.grid}>
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+          {projects.map((project, index) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              isTopRow={index < 3}
+            />
           ))}
         </div>
       </div>
