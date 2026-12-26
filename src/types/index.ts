@@ -23,6 +23,7 @@ export interface Project {
   title: string;
   description: string;
   image: string;
+  image_fit?: "cover" | "contain";
   tech_stack: string;
   github_link: string;
   live_link: string;

@@ -126,7 +126,7 @@ function BillboardPoles() {
   return (
     <>
       {[-4, 4].map((x) => (
-        <mesh key={x} position={[x, BILLBOARD.POLE_HEIGHT / 2, 0]} castShadow>
+        <mesh key={x} position={[x, BILLBOARD.POLE_HEIGHT / 2, 0]}>
           <cylinderGeometry
             args={[
               BILLBOARD.POLE_RADIUS,
@@ -144,7 +144,7 @@ function BillboardPoles() {
 function BillboardSign() {
   return (
     <>
-      <mesh position={[0, BILLBOARD.SIGN_HEIGHT_POS, 0]} castShadow>
+      <mesh position={[0, BILLBOARD.SIGN_HEIGHT_POS, 0]}>
         <boxGeometry args={[BILLBOARD.WIDTH, BILLBOARD.HEIGHT, 0.5]} />
         <meshStandardMaterial
           color={COLORS.BILLBOARD_RED}
@@ -163,7 +163,7 @@ function BillboardSign() {
         outlineColor={COLORS.SIGN_FRAME}
         font={FONTS.INTER_BOLD}
       >
-        🚧 ROAD ENDS 🚧
+        ROAD ENDS
       </Text>
 
       <Text
@@ -175,6 +175,7 @@ function BillboardSign() {
         textAlign="center"
         maxWidth={BILLBOARD.WIDTH - 1}
         lineHeight={1.4}
+        font={FONTS.INTER_BOLD}
       >
         {`PROJECT UNDER DEVELOPMENT\n\nContact for Full Version:\n+62-895-2535-7275\nNurul.adzan24@gmail.com \n scroll down to look at projects I've become part of in the past`}
       </Text>

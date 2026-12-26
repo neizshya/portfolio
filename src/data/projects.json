@@ -3,8 +3,8 @@
     "id": "1",
     "title": "Banabams",
     "description": "E-commerce platform for local products with modern UI/UX",
-    "image": "/project/banabams.png",
-    "tech_stack": "React, firebase, bootstrap",
+    "image": "/project/banabams.webp",
+    "tech_stack": "React, Firebase, Bootstrap",
     "github_link": "https://github.com/neizshya/Banabams",
     "live_link": "https://banabams.vercel.app/",
     "order": 1
@@ -13,7 +13,7 @@
     "id": "2",
     "title": "Helpdesk TIK",
     "description": "IT helpdesk management system for Diskominfo Kota Tasikmalaya",
-    "image": "/project/helpdesk.png",
+    "image": "/project/helpdesk.webp",
     "tech_stack": "CodeIgniter 4, Bootstrap, MySQL",
     "github_link": "",
     "live_link": "",
@@ -23,7 +23,7 @@
     "id": "3",
     "title": "JDIH Website",
     "description": "Legal documentation and information system website",
-    "image": "/project/jdih.png",
+    "image": "/project/jdih.webp",
     "tech_stack": "Laravel, Tailwind CSS, MySQL",
     "github_link": "",
     "live_link": "",
@@ -33,50 +33,55 @@
     "id": "4",
     "title": "Simdiklat",
     "description": "Sistem Informasi Kediklatan",
-    "image": "/project/simdiklat.png",
-    "tech_stack": "Next JS, Oracle",
+    "image": "/project/simdiklat.webp",
+    "image_fit": "contain",
+    "tech_stack": "Next.js, Oracle",
     "github_link": "",
     "live_link": "",
-    "order": 3
+    "order": 4
   },
   {
     "id": "5",
     "title": "SiMola Tubel",
     "description": "Aplikasi pengelolaan data, monitoring laporan, dan pemantauan anggaran pegawai tugas belajar secara terintegrasi.",
-    "image": "/project/simola.png",
-    "tech_stack": "Next JS, Oracle",
+    "image": "/project/simola.webp",
+    "image_fit": "contain",
+    "tech_stack": "Next.js, Oracle",
     "github_link": "",
     "live_link": "",
-    "order": 3
+    "order": 5
   },
   {
     "id": "6",
     "title": "Simfoni",
     "description": "Aplikasi pengarsipan laporan hasil pelatihan sebagai referensi pengembangan inovasi dan penyusunan kebijakan ASN berkelanjutan",
-    "image": "/project/simfoni.png",
-    "tech_stack": "Next JS, Oracle",
+    "image": "/project/simfoni.webp",
+    "image_fit": "contain",
+    "tech_stack": "Next.js, Oracle",
     "github_link": "",
     "live_link": "",
-    "order": 3
+    "order": 6
   },
   {
     "id": "7",
     "title": "Sijule",
     "description": "Platform LMS yang memfasilitasi pengembangan kompetensi secara daring bagi ASN untuk belajar kapanpun dan dimanapun.",
-    "image": "/project/sijule.png",
-    "tech_stack": "PHP, Mysql",
+    "image": "/project/sijule.webp",
+    "image_fit": "contain",
+    "tech_stack": "PHP, MySQL",
     "github_link": "",
     "live_link": "",
-    "order": 3
+    "order": 7
   },
   {
     "id": "8",
     "title": "U-Learning",
     "description": "Platform pembelajaran yang mengedepankan kemudahan belajar dari mana saja, kapan saja, dan dengan cara apa saja.",
-    "image": "/project/uler.png",
-    "tech_stack": "Moodle, php",
+    "image": "/project/uler.webp",
+    "image_fit": "contain",
+    "tech_stack": "Moodle, PHP",
     "github_link": "",
     "live_link": "",
-    "order": 3
+    "order": 8
   }
 ]

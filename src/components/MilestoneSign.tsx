@@ -68,7 +68,7 @@ function SignBoard({
   return (
     <group>
       {/* Matte Japanese highway blue sign face */}
-      <mesh position={[0, yPos, 0.06]} castShadow receiveShadow>
+      <mesh position={[0, yPos, 0.04]} receiveShadow>
         <planeGeometry args={[dimensions.width, dimensions.height]} />
         <meshStandardMaterial
           polygonOffset
@@ -82,7 +82,7 @@ function SignBoard({
       </mesh>
 
       {/* Crisp white retroreflective inset border */}
-      <group position={[0, yPos, 0.07]}>
+      <group position={[0, yPos, 0.068]}>
         <mesh position={[0, innerH / 2, 0]}>
           <planeGeometry args={[innerW + borderT, borderT]} />
           <meshStandardMaterial color={COLORS.SIGN_BORDER} roughness={0.75} metalness={0} />
@@ -102,7 +102,7 @@ function SignBoard({
       </group>
 
       {/* Dark anodized aluminum backing casing */}
-      <mesh position={[0, yPos, -0.02]} castShadow>
+      <mesh position={[0, yPos, -0.04]} castShadow>
         <boxGeometry
           args={[dimensions.width + 0.14, dimensions.height + 0.14, 0.14]}
         />
@@ -282,7 +282,7 @@ function SignText({
   const textMaxWidth = dimensions.width - (isMobile ? 0.48 : 0.9);
 
   return (
-    <group scale={dimensions.scale} position={[0, yPos, 0.085]}>
+    <group scale={dimensions.scale} position={[0, yPos, 0.095]}>
       <Text
         position={[0, titleY, 0]}
         fontSize={fontSize.title}
@@ -305,6 +305,7 @@ function SignText({
         anchorY="middle"
         textAlign="center"
         maxWidth={textMaxWidth}
+        font={FONTS.INTER_BOLD}
       >
         {item.company}
       </Text>
@@ -319,6 +320,7 @@ function SignText({
           maxWidth={dimensions.width - 1.2}
           textAlign="center"
           lineHeight={1.24}
+          font={FONTS.INTER_BOLD}
         >
           {item.description}
         </Text>
@@ -330,6 +332,7 @@ function SignText({
         color={COLORS.SIGN_DATE}
         anchorX="center"
         anchorY="bottom"
+        font={FONTS.INTER_BOLD}
       >
         {item.date}
       </Text>

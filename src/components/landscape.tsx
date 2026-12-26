@@ -1,5 +1,7 @@
 "use client";
-import React, { useEffect, useMemo } from "react";
+import type { RefObject } from "react";
+import React, { useMemo, useRef } from "react";
+import { useFrame } from "@react-three/fiber";
 import { useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import { pseudoRandom } from "@/hooks";
@@ -21,29 +23,18 @@ const MACHIYA_MODEL_PATH = "/models/machiya.glb";
 const PAGODA_MODEL_PATH = "/models/pagoda.glb";
 const URBAN_MODEL_PATH = "/models/urban_building.glb";
 
-function GlbInstance({
+function SakuraTreeInstance({
   source,
   scale,
+  isMobile,
 }: {
   source: THREE.Object3D;
   scale: number;
-}) {
-  // Clone shares underlying GPU geometries/materials while keeping independent transforms.
-  const instance = useMemo(() => source.clone(), [source]);
-  return <primitive object={instance} scale={[scale, scale, scale]} />;
-}
-
-function SakuraForest({
-  trees,
-  isMobile,
-}: {
-  trees: LandscapeObject[];
   isMobile: boolean;
 }) {
-  const { scene } = useGLTF(SAKURA_TREE_MODEL_PATH);
-
-  useEffect(() => {
-    scene.traverse((child) => {
+  const instance = useMemo(() => {
+    const cloned = source.clone();
+    cloned.traverse((child) => {
       if (!(child instanceof THREE.Mesh)) return;
       const mats = Array.isArray(child.material)
         ? child.material
@@ -64,20 +55,46 @@ function SakuraForest({
         }
       });
 
-      child.castShadow = isBlossom ? !isMobile : true;
-      child.receiveShadow = true;
+      // Apply castShadow directly to each cloned instance (otherwise clone runs before useEffect!).
+      child.castShadow = !isBlossom || !isMobile;
+      child.receiveShadow = false;
     });
-  }, [scene, isMobile]);
+    return cloned;
+  }, [source, isMobile]);
+
+  return <primitive object={instance} scale={[scale, scale, scale]} />;
+}
+
+const CULL_NEAR_Z = 18;
+const CULL_FAR_Z = -192;
+
+function SakuraForest({
+  trees,
+  isMobile,
+  groupRefs,
+}: {
+  trees: LandscapeObject[];
+  isMobile: boolean;
+  groupRefs: RefObject<(THREE.Group | null)[]>;
+}) {
+  const { scene } = useGLTF(SAKURA_TREE_MODEL_PATH);
 
   return (
     <group>
       {trees.map((tree, i) => (
         <group
           key={`sakura-${i}`}
+          ref={(el) => {
+            groupRefs.current[i] = el;
+          }}
           position={tree.pos}
           rotation={[0, tree.rot ?? 0, 0]}
         >
-          <GlbInstance source={scene} scale={tree.scale} />
+          <SakuraTreeInstance
+            source={scene}
+            scale={tree.scale}
+            isMobile={isMobile}
+          />
         </group>
       ))}
     </group>
@@ -268,10 +285,12 @@ export default function Landscape({
   roadLength = SCENE_CONFIG.ROAD_LENGTH,
   isMobile = false,
   trees,
+  worldZRef,
 }: {
   roadLength?: number;
   isMobile?: boolean;
   trees: LandscapeObject[];
+  worldZRef?: RefObject<number>;
 }) {
   const scenery: Pick<SceneryData, "buildings"> = useMemo(() => {
     const length = roadLength + 20;
@@ -287,20 +306,59 @@ export default function Landscape({
   const { scene: pagodaScene } = useGLTF(PAGODA_MODEL_PATH);
   const { scene: urbanScene } = useGLTF(URBAN_MODEL_PATH);
 
+  const treeGroupRefs = useRef<(THREE.Group | null)[]>([]);
+  const buildingGroupRefs = useRef<(THREE.Group | null)[]>([]);
+  const lastCullZRef = useRef<number | null>(null);
+
+  // Hide trees and buildings strictly behind the camera or past fog far plane to skip draw calls.
+  useFrame(() => {
+    const worldZ = worldZRef?.current ?? 0;
+    if (
+      lastCullZRef.current !== null &&
+      Math.abs(worldZ - lastCullZRef.current) < 4
+    ) {
+      return;
+    }
+    lastCullZRef.current = worldZ;
+
+    for (let i = 0; i < trees.length; i++) {
+      const grp = treeGroupRefs.current[i];
+      if (!grp) continue;
+      const viewZ = trees[i].pos[2] + worldZ;
+      grp.visible = viewZ >= CULL_FAR_Z && viewZ <= CULL_NEAR_Z;
+    }
+    for (let i = 0; i < scenery.buildings.length; i++) {
+      const grp = buildingGroupRefs.current[i];
+      if (!grp) continue;
+      const viewZ = scenery.buildings[i].pos[2] + worldZ;
+      grp.visible = viewZ >= CULL_FAR_Z && viewZ <= CULL_NEAR_Z;
+    }
+  });
+
   return (
     <group>
       <GroundPlane roadLength={roadLength} />
 
-      <SakuraForest trees={trees} isMobile={isMobile} />
+      <SakuraForest
+        trees={trees}
+        isMobile={isMobile}
+        groupRefs={treeGroupRefs}
+      />
 
       {scenery.buildings.map((data, i) => (
-        <JapaneseBuilding
+        <group
           key={`building-${i}`}
-          {...data}
-          machiyaScene={machiyaScene}
-          pagodaScene={pagodaScene}
-          urbanScene={urbanScene}
-        />
+          ref={(el) => {
+            buildingGroupRefs.current[i] = el;
+          }}
+        >
+          <JapaneseBuilding
+            {...data}
+            machiyaScene={machiyaScene}
+            pagodaScene={pagodaScene}
+            urbanScene={urbanScene}
+          />
+        </group>
       ))}
     </group>
   );

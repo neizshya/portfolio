@@ -2,7 +2,7 @@
 import type { RefObject } from "react";
 import { useRef, useMemo, useEffect, Suspense } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { AdaptiveDpr, Environment, Lightformer } from "@react-three/drei";
+import { Environment, Lightformer } from "@react-three/drei";
 import { MotorcycleModel } from "./MotorcycleModel";
 import { MilestoneSign } from "./MilestoneSign";
 import { SakuraPetals } from "./SakuraPetals";
@@ -69,31 +69,56 @@ function JourneyCamera() {
   return null;
 }
 
-function BikeWrapper({ reducedMotion }: { reducedMotion: boolean }) {
+function BikeWrapper({
+  worldZRef,
+  reducedMotion,
+}: {
+  worldZRef: RefObject<number>;
+  reducedMotion: boolean;
+}) {
   const bikeRef = useRef<Group>(null);
+  const prevZRef = useRef<number | null>(null);
+  const pitchRef = useRef(0);
 
-  useFrame((state) => {
+  useFrame((state, delta) => {
     if (!bikeRef.current) return;
+
+    const z = worldZRef.current ?? 0;
+    const prevZ = prevZRef.current ?? z;
+    const dz = z - prevZ;
+    prevZRef.current = z;
+
+    if (reducedMotion) {
+      bikeRef.current.position.z = 0;
+      bikeRef.current.position.y = 0.02;
+      bikeRef.current.rotation.x = 0;
+      bikeRef.current.rotation.z = 0;
+      return;
+    }
+
+    const dt = Math.min(Math.max(delta, 0.001), 0.05);
+    const speed = dz / dt;
+    const clampedSpeed = THREE.MathUtils.clamp(speed, -18, 18);
+
+    // Subtle acceleration squat / braking dive and road suspension bounce tied to scroll velocity.
+    const targetPitch = THREE.MathUtils.clamp(clampedSpeed * 0.0022, -0.032, 0.028);
+    pitchRef.current = THREE.MathUtils.damp(pitchRef.current, targetPitch, 8, dt);
+
+    const roadBounce = Math.sin(z * 4.5) * Math.min(0.012, Math.abs(clampedSpeed) * 0.0011);
+    const speedSway = Math.sin(state.clock.elapsedTime * ANIMATION.BIKE_WOBBLE_SPEED) *
+      (ANIMATION.BIKE_WOBBLE_AMOUNT * (0.4 + Math.min(1, Math.abs(clampedSpeed) / 10) * 0.8));
+
     bikeRef.current.position.z = 0;
-    bikeRef.current.position.y = 0.02;
-    bikeRef.current.rotation.z = reducedMotion
-      ? 0
-      : Math.sin(state.clock.elapsedTime * ANIMATION.BIKE_WOBBLE_SPEED) *
-        ANIMATION.BIKE_WOBBLE_AMOUNT;
+    bikeRef.current.position.y = 0.02 + roadBounce;
+    bikeRef.current.rotation.x = pitchRef.current;
+    bikeRef.current.rotation.z = speedSway;
   });
 
   return (
     <group ref={bikeRef}>
       <Suspense fallback={<BikeFallback />}>
-        <MotorcycleModel />
+        <MotorcycleModel worldZRef={worldZRef} reducedMotion={reducedMotion} />
       </Suspense>
-      <pointLight
-        position={[0, 0.72, 1.15]}
-        color="#ff3b30"
-        intensity={1.6}
-        distance={3.6}
-        decay={2}
-      />
     </group>
   );
 }
@@ -109,11 +134,13 @@ function BikeFallback() {
 
 function WorldMover({
   scrollProgressRef,
+  worldZRef,
   travel,
   reducedMotion,
   children,
 }: {
   scrollProgressRef: RefObject<number>;
+  worldZRef: RefObject<number>;
   travel: number;
   reducedMotion: boolean;
   children: React.ReactNode;
@@ -129,7 +156,7 @@ function WorldMover({
     return () => window.removeEventListener("scroll", onScroll);
   }, [reducedMotion, invalidate]);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     if (!groupRef.current) return;
 
     const normalizedProgress = Math.max(
@@ -142,16 +169,27 @@ function WorldMover({
     if (Math.abs(diff) <= 0.001) {
       if (diff !== 0) {
         currentZ.current = targetZ;
+        worldZRef.current = currentZ.current;
         groupRef.current.position.z = currentZ.current;
       }
       return;
     }
 
-    currentZ.current = reducedMotion
-      ? targetZ
-      : currentZ.current + diff * ANIMATION.SCROLL_LERP_FACTOR;
+    if (reducedMotion) {
+      currentZ.current = targetZ;
+    } else {
+      // Frame-rate-independent exponential damping prevents jitter across 60/120Hz displays.
+      const dt = Math.min(delta, 0.05);
+      currentZ.current = THREE.MathUtils.damp(
+        currentZ.current,
+        targetZ,
+        7,
+        dt
+      );
+      invalidate();
+    }
+    worldZRef.current = currentZ.current;
     groupRef.current.position.z = currentZ.current;
-    invalidate();
   });
 
   return <group ref={groupRef}>{children}</group>;
@@ -169,6 +207,7 @@ export default function TouringScene({
 }: TouringSceneProps) {
   const isMobile = useIsMobile();
   const prefersReducedMotion = usePrefersReducedMotion();
+  const worldZRef = useRef(0);
   const shouldAnimate = isActive && !prefersReducedMotion;
   const { roadLength, travel, billboardDistance } = getJourneyMetrics(
     milestones.length
@@ -187,7 +226,11 @@ export default function TouringScene({
     >
       <Canvas
         shadows="basic"
-        camera={{ fov: isMobile ? CAMERA.MOBILE.FOV : CAMERA.DESKTOP.FOV }}
+        camera={{
+          fov: isMobile ? CAMERA.MOBILE.FOV : CAMERA.DESKTOP.FOV,
+          near: 0.5,
+          far: 350,
+        }}
         dpr={isMobile ? PERFORMANCE.MOBILE_DPR : PERFORMANCE.DESKTOP_DPR}
         performance={{ min: PERFORMANCE.MIN_PERFORMANCE }}
         frameloop={shouldAnimate ? "always" : "demand"}
@@ -205,7 +248,6 @@ export default function TouringScene({
           onReady?.();
         }}
       >
-        <AdaptiveDpr />
         <fog attach="fog" args={[COLORS.FOG, 50, 185]} />
         <Suspense fallback={null}>
           <JourneyCamera />
@@ -232,6 +274,7 @@ export default function TouringScene({
 
           <WorldMover
             scrollProgressRef={scrollProgressRef}
+            worldZRef={worldZRef}
             travel={travel}
             reducedMotion={prefersReducedMotion}
           >
@@ -239,6 +282,7 @@ export default function TouringScene({
               roadLength={roadLength}
               isMobile={isMobile}
               trees={trees}
+              worldZRef={worldZRef}
             />
             <Road billboardDistance={billboardDistance} />
             <Milestones items={milestones} />
@@ -250,7 +294,10 @@ export default function TouringScene({
             />
           </WorldMover>
 
-          <BikeWrapper reducedMotion={prefersReducedMotion} />
+          <BikeWrapper
+            worldZRef={worldZRef}
+            reducedMotion={prefersReducedMotion}
+          />
         </Suspense>
       </Canvas>
     </div>
@@ -270,7 +317,7 @@ function SunsetSky() {
   return (
     <group>
       <mesh>
-        <sphereGeometry args={[240, 24, 16]} />
+        <sphereGeometry args={[240, 16, 12]} />
         <shaderMaterial
           side={THREE.BackSide}
           depthWrite={false}
@@ -341,10 +388,13 @@ function SceneLighting({ isMobile }: { isMobile: boolean }) {
         intensity={LIGHTING.DIRECTIONAL.intensity}
         shadow-mapSize-width={shadowMapSize}
         shadow-mapSize-height={shadowMapSize}
-        shadow-camera-left={-10}
-        shadow-camera-right={10}
-        shadow-camera-top={10}
-        shadow-camera-bottom={-10}
+        shadow-camera-left={-20}
+        shadow-camera-right={20}
+        shadow-camera-top={20}
+        shadow-camera-bottom={-20}
+        shadow-camera-far={80}
+        shadow-bias={-0.0005}
+        shadow-normalBias={0.03}
       />
       <directionalLight
         color={LIGHTING.SUN_RIM.color}
