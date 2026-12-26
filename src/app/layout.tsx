@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://m-nurul-a.tech"),
+  metadataBase: new URL("https://m-nurul-a.cv"),
   title: {
     default:
       "Mochamad Nurul Adzan (M. Nurul Adzan) - Fullstack Developer Portfolio",
@@ -45,23 +45,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    url: "https://m-nurul-a.tech/",
+    url: "https://m-nurul-a.cv/",
     siteName: "Mochamad Nurul Adzan Portfolio",
     title: "Mochamad Nurul Adzan - Fullstack Developer",
     description:
       "Interactive 3D portfolio showcasing Fullstack development projects by Mochamad Nurul Adzan. Specializing in React, Next.js, TypeScript, and Three.js.",
-    images: [
-      {
-        url: "/og-image.png",
-        width: 1200,
-        height: 630,
-        alt: "Mochamad Nurul Adzan Portfolio",
-      },
-    ],
   },
 
   alternates: {
-    canonical: "https://m-nurul-a.tech/",
+    canonical: "https://m-nurul-a.cv/",
   },
 };
 
@@ -75,8 +67,8 @@ export default function RootLayout({
     "@type": "Person",
     name: "Mochamad Nurul Adzan",
     alternateName: ["M. Nurul Adzan", "Nurul Adzan", "Neizshya"],
-    url: "https://m-nurul-a.tech/",
-    image: "https://m-nurul-a.tech/og-image.png",
+    url: "https://m-nurul-a.cv/",
+    image: "https://m-nurul-a.cv/opengraph-image",
     jobTitle: "Fullstack Developer",
     description:
       "Fullstack Developer specializing in React, Next.js, TypeScript, and Three.js",

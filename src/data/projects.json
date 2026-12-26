@@ -4,7 +4,7 @@
     "title": "Banabams",
     "description": "E-commerce platform for local products with modern UI/UX",
     "image": "/project/banabams.webp",
-    "tech_stack": "React, firebase, bootstrap",
+    "tech_stack": "React, Firebase, Bootstrap",
     "github_link": "https://github.com/neizshya/Banabams",
     "live_link": "https://banabams.vercel.app/",
     "order": 1
@@ -34,49 +34,54 @@
     "title": "Simdiklat",
     "description": "Sistem Informasi Kediklatan",
     "image": "/project/simdiklat.webp",
-    "tech_stack": "Next JS, Oracle",
+    "image_fit": "contain",
+    "tech_stack": "Next.js, Oracle",
     "github_link": "",
     "live_link": "",
-    "order": 3
+    "order": 4
   },
   {
     "id": "5",
     "title": "SiMola Tubel",
     "description": "Aplikasi pengelolaan data, monitoring laporan, dan pemantauan anggaran pegawai tugas belajar secara terintegrasi.",
     "image": "/project/simola.webp",
-    "tech_stack": "Next JS, Oracle",
+    "image_fit": "contain",
+    "tech_stack": "Next.js, Oracle",
     "github_link": "",
     "live_link": "",
-    "order": 3
+    "order": 5
   },
   {
     "id": "6",
     "title": "Simfoni",
     "description": "Aplikasi pengarsipan laporan hasil pelatihan sebagai referensi pengembangan inovasi dan penyusunan kebijakan ASN berkelanjutan",
     "image": "/project/simfoni.webp",
-    "tech_stack": "Next JS, Oracle",
+    "image_fit": "contain",
+    "tech_stack": "Next.js, Oracle",
     "github_link": "",
     "live_link": "",
-    "order": 3
+    "order": 6
   },
   {
     "id": "7",
     "title": "Sijule",
     "description": "Platform LMS yang memfasilitasi pengembangan kompetensi secara daring bagi ASN untuk belajar kapanpun dan dimanapun.",
     "image": "/project/sijule.webp",
-    "tech_stack": "PHP, Mysql",
+    "image_fit": "contain",
+    "tech_stack": "PHP, MySQL",
     "github_link": "",
     "live_link": "",
-    "order": 3
+    "order": 7
   },
   {
     "id": "8",
     "title": "U-Learning",
     "description": "Platform pembelajaran yang mengedepankan kemudahan belajar dari mana saja, kapan saja, dan dengan cara apa saja.",
     "image": "/project/uler.webp",
-    "tech_stack": "Moodle, php",
+    "image_fit": "contain",
+    "tech_stack": "Moodle, PHP",
     "github_link": "",
     "live_link": "",
-    "order": 3
+    "order": 8
   }
 ]

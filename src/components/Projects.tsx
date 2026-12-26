@@ -53,6 +53,8 @@ function ProjectCard({
   project: Project;
   isTopRow: boolean;
 }) {
+  const isContained = project.image_fit === "contain";
+
   return (
     <article
       className={`group ${COLORS_CSS.card} rounded-xl overflow-hidden ${EFFECTS.shadow} ${EFFECTS.transition} ${EFFECTS.hoverLift}`}
@@ -60,7 +62,7 @@ function ProjectCard({
       itemType="https://schema.org/CreativeWork"
     >
       <div
-        className={`relative ${SPACING.cardImage} ${COLORS_CSS.cardImage} overflow-hidden`}
+        className={`relative ${SPACING.cardImage} ${isContained ? "bg-white" : COLORS_CSS.cardImage} overflow-hidden`}
       >
         {project.image && (
           <Image
@@ -69,7 +71,7 @@ function ProjectCard({
             fill
             sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
             loading={isTopRow ? "eager" : "lazy"}
-            className={`object-cover ${EFFECTS.hoverScale}`}
+            className={`${isContained ? "object-contain p-5 sm:p-6" : "object-cover"} ${EFFECTS.hoverScale}`}
             itemProp="image"
           />
         )}

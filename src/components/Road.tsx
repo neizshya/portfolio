@@ -163,7 +163,7 @@ function BillboardSign() {
         outlineColor={COLORS.SIGN_FRAME}
         font={FONTS.INTER_BOLD}
       >
-        🚧 ROAD ENDS 🚧
+        ROAD ENDS
       </Text>
 
       <Text
@@ -175,6 +175,7 @@ function BillboardSign() {
         textAlign="center"
         maxWidth={BILLBOARD.WIDTH - 1}
         lineHeight={1.4}
+        font={FONTS.INTER_BOLD}
       >
         {`PROJECT UNDER DEVELOPMENT\n\nContact for Full Version:\n+62-895-2535-7275\nNurul.adzan24@gmail.com \n scroll down to look at projects I've become part of in the past`}
       </Text>

@@ -305,6 +305,7 @@ function SignText({
         anchorY="middle"
         textAlign="center"
         maxWidth={textMaxWidth}
+        font={FONTS.INTER_BOLD}
       >
         {item.company}
       </Text>
@@ -319,6 +320,7 @@ function SignText({
           maxWidth={dimensions.width - 1.2}
           textAlign="center"
           lineHeight={1.24}
+          font={FONTS.INTER_BOLD}
         >
           {item.description}
         </Text>
@@ -330,6 +332,7 @@ function SignText({
         color={COLORS.SIGN_DATE}
         anchorX="center"
         anchorY="bottom"
+        font={FONTS.INTER_BOLD}
       >
         {item.date}
       </Text>
