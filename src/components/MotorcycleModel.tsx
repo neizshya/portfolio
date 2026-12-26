@@ -1,69 +1,32 @@
 "use client";
-import { useLoader } from "@react-three/fiber";
-import { OBJLoader } from "three-stdlib";
-import { MTLLoader } from "three-stdlib";
-import { ThreeElements } from "@react-three/fiber";
+
 import { useEffect } from "react";
-import { Mesh } from "three";
+import { useGLTF } from "@react-three/drei";
+import type { ThreeElements } from "@react-three/fiber";
 import * as THREE from "three";
 
-export function MotorcycleModel(props: ThreeElements["group"]) {
-  const materials = useLoader(
-    MTLLoader,
-    "/models/Generic_Bike_v01_w_Biker.mtl"
-  );
+const MOTORCYCLE_MODEL_PATH = "/models/motorcycle.glb";
 
-  const obj = useLoader(
-    OBJLoader,
-    "/models/Generic_Bike_v01_w_Biker.obj",
-    (loader) => {
-      materials.preload();
-      loader.setMaterials(materials);
-    }
-  );
+export function MotorcycleModel(props: ThreeElements["group"]) {
+  const { scene } = useGLTF(MOTORCYCLE_MODEL_PATH);
 
   useEffect(() => {
-    if (!obj) return;
+    scene.traverse((child) => {
+      if (child instanceof THREE.Mesh) {
+        child.castShadow = true;
+        child.receiveShadow = true;
+        child.frustumCulled = true;
 
-    obj.traverse((child) => {
-      if (child instanceof Mesh) {
-        const mesh = child;
-        const name = mesh.name.toLowerCase();
-
-        if (
-          name.includes("plane") ||
-          name.includes("floor") ||
-          name.includes("ground") ||
-          name.includes("shadow") ||
-          name.includes("studio") ||
-          name.includes("base")
-        ) {
-          mesh.visible = false;
-        } else {
-          mesh.castShadow = true;
-          mesh.receiveShadow = true;
-
-          if (mesh.material) {
-            const material = mesh.material as THREE.MeshStandardMaterial;
-
-            if (material.map) {
-              material.map.anisotropy = 4;
-              material.map.generateMipmaps = true;
-            }
-          }
-
-          mesh.frustumCulled = true;
+        const mat = child.material;
+        if (mat instanceof THREE.MeshStandardMaterial && mat.map) {
+          mat.map.anisotropy = 4;
+          mat.map.generateMipmaps = true;
         }
       }
     });
-  }, [obj]);
+  }, [scene]);
 
-  return (
-    <primitive
-      {...props}
-      object={obj}
-      scale={props.scale || 0.0007}
-      rotation={props.rotation || [0, Math.PI, 0]}
-    />
-  );
+  return <primitive {...props} object={scene} scale={props.scale ?? 1.35} />;
 }
+
+useGLTF.preload(MOTORCYCLE_MODEL_PATH);

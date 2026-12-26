@@ -9,7 +9,7 @@ import { SakuraPetals } from "./SakuraPetals";
 import Road from "./Road";
 import * as THREE from "three";
 import { Group } from "three";
-import Landscape from "./landscape";
+import Landscape, { generateSakuraTrees } from "./landscape";
 import { useViewport, useIsMobile, usePrefersReducedMotion } from "@/hooks";
 import {
   CAMERA,
@@ -17,6 +17,8 @@ import {
   COLORS,
   ANIMATION,
   PERFORMANCE,
+  SCENE_CONFIG,
+  LANDSCAPE,
   getMilestoneDistance,
   getJourneyMetrics,
 } from "@/lib/constants";
@@ -73,7 +75,7 @@ function BikeWrapper({ reducedMotion }: { reducedMotion: boolean }) {
   useFrame((state) => {
     if (!bikeRef.current) return;
     bikeRef.current.position.z = 0;
-    bikeRef.current.position.y = 0.25;
+    bikeRef.current.position.y = 0.02;
     bikeRef.current.rotation.z = reducedMotion
       ? 0
       : Math.sin(state.clock.elapsedTime * ANIMATION.BIKE_WOBBLE_SPEED) *
@@ -164,6 +166,12 @@ export default function TouringScene({
   const { roadLength, travel, billboardDistance } = getJourneyMetrics(
     milestones.length
   );
+  const trees = useMemo(() => {
+    const length = roadLength + 20;
+    const densityRatio = Math.max(1, roadLength / SCENE_CONFIG.ROAD_LENGTH);
+    const treeCount = Math.round(LANDSCAPE.TREE_COUNT * densityRatio);
+    return generateSakuraTrees(length, treeCount, isMobile, billboardDistance);
+  }, [roadLength, isMobile, billboardDistance]);
 
   return (
     <div
@@ -223,13 +231,18 @@ export default function TouringScene({
             <Landscape
               roadLength={roadLength}
               isMobile={isMobile}
-              billboardDistance={billboardDistance}
+              trees={trees}
             />
             <Road billboardDistance={billboardDistance} />
             <Milestones items={milestones} />
+            <SakuraPetals
+              isMobile={isMobile}
+              trees={trees}
+              scrollProgressRef={scrollProgressRef}
+              travel={travel}
+            />
           </WorldMover>
 
-          <SakuraPetals isMobile={isMobile} />
           <BikeWrapper reducedMotion={prefersReducedMotion} />
         </Suspense>
       </Canvas>
