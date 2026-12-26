@@ -95,9 +95,9 @@ export const COLORS = {
   SUN_HALO: "#ff9e64",
   FOG: "#c87568",
   SAKURA_TRUNK: "#4a3228",
-  SAKURA_DARK: "#eb8fb0",
-  SAKURA_MID: "#f7bfd2",
-  SAKURA_LIGHT: "#ffe3ec",
+  SAKURA_DARK: "#e084a6",
+  SAKURA_MID: "#f4b6ca",
+  SAKURA_LIGHT: "#ffe4ec",
   BUILDING_WOOD: "#3f2e2b",
   BUILDING_PLASTER: "#e6dacb",
   BUILDING_ROOF: "#242732",
@@ -158,23 +158,28 @@ export const LIGHTING = {
 } as const;
 
 export const PETALS = {
-  MOBILE_COUNT: 110,
-  DESKTOP_COUNT: 220,
-  SPREAD_X: 34,
+  MOBILE_COUNT: 130,
+  DESKTOP_COUNT: 260,
+  SPREAD_X: 22,
   SPREAD_Z: 55,
   MIN_Y: 0.15,
-  MAX_Y: 13,
+  MAX_Y: 10.5,
+  SPAWN_MIN_Y: 7.2,
   COLORS: ["#ffb7c5", "#ffd1dc", "#f79bb4", "#ffe6ee"] as const,
 } as const;
 
 export const LANDSCAPE = {
-  TREE_COUNT: 56,
+  TREE_COUNT: 34,
   BUILDING_COUNT: 34,
   TREE: {
-    MIN_DISTANCE: 6.5,
-    MAX_DISTANCE: 15,
-    MIN_SCALE: 0.85,
-    MAX_SCALE: 1.35,
+    MIN_DISTANCE: 4.9,
+    MAX_DISTANCE: 6.2,
+    MOBILE_MIN_DISTANCE: 3.4,
+    MOBILE_MAX_DISTANCE: 4.4,
+    SIGN_CLEAR_OFFSET: 13.5,
+    MOBILE_SIGN_CLEAR_OFFSET: 7.2,
+    MIN_SCALE: 0.95,
+    MAX_SCALE: 1.25,
   },
   BUILDING: {
     MIN_DISTANCE: 17,

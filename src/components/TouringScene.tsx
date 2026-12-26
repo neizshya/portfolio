@@ -198,7 +198,11 @@ export default function TouringScene({
             travel={travel}
             reducedMotion={prefersReducedMotion}
           >
-            <Landscape roadLength={roadLength} />
+            <Landscape
+              roadLength={roadLength}
+              isMobile={isMobile}
+              billboardDistance={billboardDistance}
+            />
             <Road billboardDistance={billboardDistance} />
             <Milestones items={milestones} />
           </WorldMover>

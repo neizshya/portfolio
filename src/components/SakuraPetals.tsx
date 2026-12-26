@@ -122,7 +122,9 @@ export function SakuraPetals({ isMobile }: { isMobile: boolean }) {
       p.rotZ += p.spinZ * dt;
 
       if (p.y < PETALS.MIN_Y) {
-        p.y = PETALS.MAX_Y;
+        p.y =
+          PETALS.SPAWN_MIN_Y +
+          ((i * 3.17) % (PETALS.MAX_Y - PETALS.SPAWN_MIN_Y));
         p.x = ((i * 7.31) % PETALS.SPREAD_X) - halfX;
       }
       if (p.x > halfX) {
