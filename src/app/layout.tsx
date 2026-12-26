@@ -55,6 +55,9 @@ export const metadata: Metadata = {
   alternates: {
     canonical: "https://m-nurul-a.cv/",
   },
+  verification: {
+    google: "eRWOKdzwLrGXUhd6mowze_04Nb18ZavpV0eCA3Apdpk",
+  },
 };
 
 export default function RootLayout({

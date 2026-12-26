@@ -2,6 +2,7 @@
 import { useRef } from "react";
 import SceneLoader from "@/components/SceneLoader";
 import Projects from "@/components/Projects";
+import Experience from "@/components/Experience";
 import { useJourneyScroll } from "@/hooks";
 import { SCROLL, getJourneyMetrics } from "@/lib/constants";
 import milestonesData from "@/data/milestones.json";
@@ -66,12 +67,35 @@ export default function Home() {
         aria-hidden="true"
       />
 
-      <section
+      <div
         className={`relative z-20 transition-opacity motion-reduce:transition-none ${SCROLL.TRANSITION_DURATION} ${projectsOpacity}`}
-        aria-label="Featured Projects"
       >
-        <Projects />
-      </section>
+        <section aria-label="Featured Projects">
+          <Projects />
+        </section>
+
+        <Experience />
+
+        <footer className="bg-black pb-12 px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-400">
+          <div className="max-w-7xl mx-auto pt-8 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6">
+            <span>&copy; 2026 M. Nurul Adzan</span>
+            <a
+              href="https://github.com/neizshya"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gray-300 hover:text-green-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400"
+            >
+              GitHub
+            </a>
+            <a
+              href="https://m-nurul-a.cv/"
+              className="text-gray-300 hover:text-green-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400"
+            >
+              m-nurul-a.cv
+            </a>
+          </div>
+        </footer>
+      </div>
     </main>
   );
 }
