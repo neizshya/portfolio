@@ -161,8 +161,8 @@ export const LIGHTING = {
 } as const;
 
 export const PETALS = {
-  MOBILE_COUNT: 130,
-  DESKTOP_COUNT: 260,
+  MOBILE_COUNT: 90,
+  DESKTOP_COUNT: 200,
   SPREAD_X: 22,
   SPREAD_Z: 55,
   MIN_Y: 0.15,
@@ -212,7 +212,7 @@ export const FONTS = {
 } as const;
 
 export const PERFORMANCE = {
-  MOBILE_DPR: [1, 1.5] as [number, number],
+  MOBILE_DPR: [1, 1.25] as [number, number],
   DESKTOP_DPR: [1, 1.5] as [number, number],
   MIN_PERFORMANCE: 0.5,
 } as const;

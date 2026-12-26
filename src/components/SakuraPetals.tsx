@@ -106,16 +106,23 @@ function pickVisibleTree(
 ): LandscapeObject {
   const minZ = viewerZ - 56;
   const maxZ = viewerZ + 8;
-  const candidates: LandscapeObject[] = [];
+  let visibleCount = 0;
+  for (let i = 0; i < trees.length; i++) {
+    const tz = trees[i].pos[2];
+    if (tz >= minZ && tz <= maxZ) visibleCount++;
+  }
+  if (visibleCount === 0) {
+    return trees[Math.floor(pseudoRandom(seed) * trees.length) % trees.length];
+  }
+  let target = Math.floor(pseudoRandom(seed) * visibleCount);
   for (let i = 0; i < trees.length; i++) {
     const tz = trees[i].pos[2];
     if (tz >= minZ && tz <= maxZ) {
-      candidates.push(trees[i]);
+      if (target === 0) return trees[i];
+      target--;
     }
   }
-  const pool = candidates.length > 0 ? candidates : trees;
-  const idx = Math.floor(pseudoRandom(seed) * pool.length) % pool.length;
-  return pool[idx];
+  return trees[0];
 }
 
 export function SakuraPetals({
@@ -260,10 +267,8 @@ export function SakuraPetals({
       args={[geometry, undefined, count]}
       frustumCulled={false}
     >
-      <meshStandardMaterial
+      <meshBasicMaterial
         map={petalTexture}
-        roughness={0.62}
-        metalness={0}
         side={THREE.DoubleSide}
         transparent
         opacity={0.94}

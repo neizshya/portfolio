@@ -2,7 +2,7 @@
 import type { RefObject } from "react";
 import { useRef, useMemo, useEffect, Suspense } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { AdaptiveDpr, Environment, Lightformer } from "@react-three/drei";
+import { Environment, Lightformer } from "@react-three/drei";
 import { MotorcycleModel } from "./MotorcycleModel";
 import { MilestoneSign } from "./MilestoneSign";
 import { SakuraPetals } from "./SakuraPetals";
@@ -248,7 +248,6 @@ export default function TouringScene({
           onReady?.();
         }}
       >
-        <AdaptiveDpr />
         <fog attach="fog" args={[COLORS.FOG, 50, 185]} />
         <Suspense fallback={null}>
           <JourneyCamera />
@@ -283,6 +282,7 @@ export default function TouringScene({
               roadLength={roadLength}
               isMobile={isMobile}
               trees={trees}
+              worldZRef={worldZRef}
             />
             <Road billboardDistance={billboardDistance} />
             <Milestones items={milestones} />
@@ -317,7 +317,7 @@ function SunsetSky() {
   return (
     <group>
       <mesh>
-        <sphereGeometry args={[240, 24, 16]} />
+        <sphereGeometry args={[240, 16, 12]} />
         <shaderMaterial
           side={THREE.BackSide}
           depthWrite={false}
@@ -388,10 +388,11 @@ function SceneLighting({ isMobile }: { isMobile: boolean }) {
         intensity={LIGHTING.DIRECTIONAL.intensity}
         shadow-mapSize-width={shadowMapSize}
         shadow-mapSize-height={shadowMapSize}
-        shadow-camera-left={-10}
-        shadow-camera-right={10}
-        shadow-camera-top={10}
-        shadow-camera-bottom={-10}
+        shadow-camera-left={-20}
+        shadow-camera-right={20}
+        shadow-camera-top={20}
+        shadow-camera-bottom={-20}
+        shadow-camera-far={80}
         shadow-bias={-0.0005}
         shadow-normalBias={0.03}
       />

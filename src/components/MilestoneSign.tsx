@@ -68,7 +68,7 @@ function SignBoard({
   return (
     <group>
       {/* Matte Japanese highway blue sign face */}
-      <mesh position={[0, yPos, 0.04]} castShadow receiveShadow>
+      <mesh position={[0, yPos, 0.04]} receiveShadow>
         <planeGeometry args={[dimensions.width, dimensions.height]} />
         <meshStandardMaterial
           polygonOffset

@@ -126,7 +126,7 @@ function BillboardPoles() {
   return (
     <>
       {[-4, 4].map((x) => (
-        <mesh key={x} position={[x, BILLBOARD.POLE_HEIGHT / 2, 0]} castShadow>
+        <mesh key={x} position={[x, BILLBOARD.POLE_HEIGHT / 2, 0]}>
           <cylinderGeometry
             args={[
               BILLBOARD.POLE_RADIUS,
@@ -144,7 +144,7 @@ function BillboardPoles() {
 function BillboardSign() {
   return (
     <>
-      <mesh position={[0, BILLBOARD.SIGN_HEIGHT_POS, 0]} castShadow>
+      <mesh position={[0, BILLBOARD.SIGN_HEIGHT_POS, 0]}>
         <boxGeometry args={[BILLBOARD.WIDTH, BILLBOARD.HEIGHT, 0.5]} />
         <meshStandardMaterial
           color={COLORS.BILLBOARD_RED}
