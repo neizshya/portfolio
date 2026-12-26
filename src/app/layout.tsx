@@ -9,7 +9,7 @@ export const metadata: Metadata = {
     template: "%s | Mochamad Nurul Adzan",
   },
   description:
-    "Mochamad Nurul Adzan (M. Nurul Adzan, Nurul Adzan) - Fullstack Developer and Touring Enthusiast. Interactive 3D portfolio showcasing React, Next.js, TypeScript, and Three.js projects. View my web development work including e-commerce platforms, helpdesk systems, and modern web applications.",
+    "Mochamad Nurul Adzan (M. Nurul Adzan, Nurul Adzan) - Fullstack Developer. Interactive 3D portfolio showcasing React, Next.js, TypeScript, and Three.js projects. View my web development work including e-commerce platforms, helpdesk systems, and modern web applications.",
   keywords: [
     "Mochamad Nurul Adzan",
     "M. Nurul Adzan",
@@ -25,7 +25,6 @@ export const metadata: Metadata = {
     "Portfolio",
     "Web Development",
     "UI/UX Developer",
-    "Touring Enthusiast",
   ],
   authors: [
     { name: "Mochamad Nurul Adzan", url: "https://github.com/neizshya" },
@@ -48,7 +47,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://m-nurul-a.tech/",
     siteName: "Mochamad Nurul Adzan Portfolio",
-    title: "Mochamad Nurul Adzan - Fullstack Developer & Touring Enthusiast",
+    title: "Mochamad Nurul Adzan - Fullstack Developer",
     description:
       "Interactive 3D portfolio showcasing Fullstack development projects by Mochamad Nurul Adzan. Specializing in React, Next.js, TypeScript, and Three.js.",
     images: [
@@ -80,7 +79,7 @@ export default function RootLayout({
     image: "https://m-nurul-a.tech/og-image.png",
     jobTitle: "Fullstack Developer",
     description:
-      "Fullstack Developer and Touring Enthusiast specializing in React, Next.js, TypeScript, and Three.js",
+      "Fullstack Developer specializing in React, Next.js, TypeScript, and Three.js",
     knowsAbout: [
       "React",
       "Next.js",

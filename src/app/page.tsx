@@ -22,7 +22,7 @@ function Header({ isVisible }: { isVisible: boolean }) {
           M. NURUL ADZAN
         </h1>
         <p className="text-base sm:text-base md:text-lg lg:text-xl text-green-300 font-mono mt-1 sm:mt-2 [text-shadow:0_2px_10px_rgba(0,0,0,0.75)]">
-          Fullstack Developer // Touring Enthusiast
+          Fullstack Developer
         </p>
         <div
           className="mt-1 sm:mt-2 md:mt-3 text-xs sm:text-sm font-medium tracking-wide text-white/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.8)]"

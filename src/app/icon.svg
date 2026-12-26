@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="MNA sunset road logo">
+  <defs>
+    <clipPath id="badge">
+      <rect width="64" height="64" rx="14" />
+    </clipPath>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="41" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#342c4c" />
+      <stop offset="56%" stop-color="#a6546a" />
+      <stop offset="100%" stop-color="#f29b63" />
+    </linearGradient>
+  </defs>
+  <g clip-path="url(#badge)">
+    <rect width="64" height="41" fill="url(#sky)" />
+    <circle cx="32" cy="41" r="11.5" fill="#ff9e64" opacity="0.45" />
+    <circle cx="32" cy="41" r="7.5" fill="#ffe3a8" />
+    <rect y="41" width="64" height="23" fill="#2b2128" />
+    <polygon points="28,41 36,41 58,64 6,64" fill="#c36d37" />
+    <polygon points="29.6,41 34.4,41 50.5,64 13.5,64" fill="#221e26" />
+    <polygon points="31.2,44.5 32.8,44.5 33.1,49.5 30.9,49.5" fill="#d8cfc4" />
+    <polygon points="30.6,53.5 33.4,53.5 34.1,61.5 29.9,61.5" fill="#d8cfc4" />
+    <path
+      d="M8 27V12l6 9 6-9v15M26 27V12l11 15V12M43 27l6.5-15L56 27m-10.2-4.8h7.4"
+      fill="none"
+      stroke="#ffffff"
+      stroke-width="3.2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+  </g>
+</svg>
