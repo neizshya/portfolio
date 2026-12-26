@@ -19,6 +19,7 @@ import type {
 const SAKURA_TREE_MODEL_PATH = "/models/sakura_tree.glb";
 const MACHIYA_MODEL_PATH = "/models/machiya.glb";
 const PAGODA_MODEL_PATH = "/models/pagoda.glb";
+const URBAN_MODEL_PATH = "/models/urban_building.glb";
 
 function GlbInstance({
   source,
@@ -83,151 +84,35 @@ function SakuraForest({
   );
 }
 
-interface BuildingAssets {
-  boxGeo: THREE.BoxGeometry;
-  planeGeo: THREE.PlaneGeometry;
-  roofMat: THREE.MeshStandardMaterial;
-  concreteMat: THREE.MeshStandardMaterial;
-  signMat: THREE.MeshStandardMaterial;
-  windowLitSoftMat: THREE.MeshStandardMaterial;
-  windowDarkMat: THREE.MeshStandardMaterial;
-}
-
-function createBuildingAssets(): BuildingAssets {
-  return {
-    boxGeo: new THREE.BoxGeometry(1, 1, 1),
-    planeGeo: new THREE.PlaneGeometry(1, 1),
-    roofMat: new THREE.MeshStandardMaterial({
-      color: COLORS.BUILDING_ROOF,
-      roughness: 0.78,
-    }),
-    concreteMat: new THREE.MeshStandardMaterial({
-      color: COLORS.BUILDING_CONCRETE,
-      roughness: 0.88,
-    }),
-    signMat: new THREE.MeshStandardMaterial({
-      color: COLORS.BUILDING_VERMILION,
-      emissive: COLORS.BUILDING_VERMILION,
-      emissiveIntensity: 0.25,
-      roughness: 0.5,
-    }),
-    windowLitSoftMat: new THREE.MeshStandardMaterial({
-      color: COLORS.BUILDING_WINDOW_LIT,
-      emissive: COLORS.BUILDING_WINDOW_LIT,
-      emissiveIntensity: 0.35,
-    }),
-    windowDarkMat: new THREE.MeshStandardMaterial({
-      color: COLORS.BUILDING_WINDOW_DARK,
-    }),
-  };
-}
-
-function disposeBuildingAssets(assets: BuildingAssets) {
-  assets.boxGeo.dispose();
-  assets.planeGeo.dispose();
-  assets.roofMat.dispose();
-  assets.concreteMat.dispose();
-  assets.signMat.dispose();
-  assets.windowLitSoftMat.dispose();
-  assets.windowDarkMat.dispose();
-}
-
-function UrbanBuilding({
-  scale,
-  floors,
-  assets,
-}: {
-  scale: number;
-  floors: number;
-  assets: BuildingAssets;
-}) {
-  const floorHeight = 2.1;
-  const totalHeight = floors * floorHeight;
-  const width = 4.6;
-  const depth = 4.2;
-
-  return (
-    <group scale={[scale, scale, scale]}>
-      <mesh
-        position={[0, totalHeight / 2, 0]}
-        scale={[width, totalHeight, depth]}
-        geometry={assets.boxGeo}
-        material={assets.concreteMat}
-      />
-
-      {/* Rooftop parapet and utility box */}
-      <mesh
-        position={[0, totalHeight + 0.25, 0]}
-        scale={[width + 0.2, 0.5, depth + 0.2]}
-        geometry={assets.boxGeo}
-        material={assets.roofMat}
-      />
-      <mesh
-        position={[-0.9, totalHeight + 0.85, -0.5]}
-        scale={[1.4, 0.9, 1.3]}
-        geometry={assets.boxGeo}
-        material={assets.roofMat}
-      />
-
-      {/* Vertical Japanese street sign fascia */}
-      <mesh
-        position={[width / 2 + 0.22, totalHeight * 0.55, depth / 2 - 0.5]}
-        scale={[0.35, Math.min(3.4, totalHeight * 0.55), 0.75]}
-        geometry={assets.boxGeo}
-        material={assets.signMat}
-      />
-
-      {Array.from({ length: floors }, (_, floorIdx) => {
-        const y = floorIdx * floorHeight + 1.15;
-        const isLit = floorIdx % 2 === 0;
-        return (
-          <group key={floorIdx} position={[0, y, depth / 2 + 0.03]}>
-            {[-1.2, 0, 1.2].map((wx, wi) => {
-              const lit = isLit || wi === 1;
-              return (
-                <mesh
-                  key={wi}
-                  position={[wx, 0, 0]}
-                  scale={[0.85, 0.95, 1]}
-                  geometry={assets.planeGeo}
-                  material={
-                    lit ? assets.windowLitSoftMat : assets.windowDarkMat
-                  }
-                />
-              );
-            })}
-          </group>
-        );
-      })}
-    </group>
-  );
-}
-
 const JapaneseBuilding = ({
   pos,
   scale,
   rot,
   variant,
   floors,
-  assets,
   machiyaScene,
   pagodaScene,
+  urbanScene,
 }: BuildingObject & {
-  assets: BuildingAssets;
   machiyaScene: THREE.Object3D;
   pagodaScene: THREE.Object3D;
+  urbanScene: THREE.Object3D;
 }) => {
+  // Subtle height variation on urban buildings preserves skyline variety from floor count.
+  const urbanYScale = variant === "urban" ? scale * (0.72 + floors * 0.14) : scale;
+  const instance = useMemo(() => {
+    const src =
+      variant === "machiya"
+        ? machiyaScene
+        : variant === "pagoda"
+          ? pagodaScene
+          : urbanScene;
+    return src.clone();
+  }, [variant, machiyaScene, pagodaScene, urbanScene]);
+
   return (
     <group position={pos} rotation={[0, rot, 0]}>
-      {variant === "machiya" && (
-        <GlbInstance source={machiyaScene} scale={scale} />
-      )}
-      {variant === "pagoda" && (
-        <GlbInstance source={pagodaScene} scale={scale} />
-      )}
-      {variant === "urban" && (
-        <UrbanBuilding scale={scale} floors={floors} assets={assets} />
-      )}
+      <primitive object={instance} scale={[scale, urbanYScale, scale]} />
     </group>
   );
 };
@@ -321,7 +206,6 @@ export function generateSakuraTrees(
     const scale =
       LANDSCAPE.TREE.MIN_SCALE +
       r2 * (LANDSCAPE.TREE.MAX_SCALE - LANDSCAPE.TREE.MIN_SCALE);
-    // GLB canopy arches toward +X; rotate PI on the right side so every tree leans over the road.
     const rot = (isLeft ? 0 : Math.PI) + (r4 - 0.5) * 0.55;
 
     trees.push({
@@ -399,15 +283,9 @@ export default function Landscape({
     };
   }, [roadLength]);
 
-  const buildingAssets = useMemo(() => createBuildingAssets(), []);
   const { scene: machiyaScene } = useGLTF(MACHIYA_MODEL_PATH);
   const { scene: pagodaScene } = useGLTF(PAGODA_MODEL_PATH);
-
-  useEffect(() => {
-    return () => {
-      disposeBuildingAssets(buildingAssets);
-    };
-  }, [buildingAssets]);
+  const { scene: urbanScene } = useGLTF(URBAN_MODEL_PATH);
 
   return (
     <group>
@@ -419,9 +297,9 @@ export default function Landscape({
         <JapaneseBuilding
           key={`building-${i}`}
           {...data}
-          assets={buildingAssets}
           machiyaScene={machiyaScene}
           pagodaScene={pagodaScene}
+          urbanScene={urbanScene}
         />
       ))}
     </group>
@@ -431,3 +309,4 @@ export default function Landscape({
 useGLTF.preload(SAKURA_TREE_MODEL_PATH);
 useGLTF.preload(MACHIYA_MODEL_PATH);
 useGLTF.preload(PAGODA_MODEL_PATH);
+useGLTF.preload(URBAN_MODEL_PATH);
