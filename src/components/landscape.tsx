@@ -878,7 +878,7 @@ function GroundPlane({ roadLength }: { roadLength: number }) {
 
 function isBlockingMilestoneSign(side: -1 | 1, z: number): boolean {
   const distAlongRoad = -z;
-  if (distAlongRoad < MILESTONE_LAYOUT.START_DISTANCE - 14) return false;
+  if (distAlongRoad < MILESTONE_LAYOUT.START_DISTANCE - 18) return false;
   const rel = distAlongRoad - MILESTONE_LAYOUT.START_DISTANCE;
   const nearestIndex = Math.round(rel / MILESTONE_LAYOUT.SPACING);
   if (nearestIndex < 0) return false;
@@ -886,7 +886,7 @@ function isBlockingMilestoneSign(side: -1 | 1, z: number): boolean {
   if (signSide !== side) return false;
   const signDist =
     MILESTONE_LAYOUT.START_DISTANCE + nearestIndex * MILESTONE_LAYOUT.SPACING;
-  return distAlongRoad >= signDist - 14 && distAlongRoad <= signDist + 3;
+  return distAlongRoad >= signDist - 18 && distAlongRoad <= signDist + 5;
 }
 
 function generateSakuraTrees(

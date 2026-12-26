@@ -10,22 +10,28 @@ function Header({ isVisible }: { isVisible: boolean }) {
   const opacity = isVisible ? "opacity-100" : "opacity-0";
 
   return (
-    <header
-      className={`fixed top-2 sm:top-4 md:top-8 left-2 sm:left-4 md:left-8 text-white z-50 pointer-events-none drop-shadow-md transition-opacity motion-reduce:transition-none ${SCROLL.TRANSITION_DURATION} max-w-[90vw] sm:max-w-none ${opacity}`}
-    >
-      <h1 className="text-3xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tighter leading-tight">
-        M. NURUL ADZAN
-      </h1>
-      <p className="text-lg sm:text-base md:text-lg lg:text-xl text-green-400 font-mono mt-1 sm:mt-2">
-        Fullstack Developer // Touring Enthusiast
-      </p>
+    <>
       <div
-        className="mt-1 sm:mt-2 md:mt-4 text-[15px] sm:text-xs md:text-sm opacity-70"
-        aria-label="Scroll to explore"
+        aria-hidden="true"
+        className={`fixed top-0 left-0 w-full sm:w-[46rem] h-48 sm:h-56 pointer-events-none z-40 transition-opacity motion-reduce:transition-none ${SCROLL.TRANSITION_DURATION} ${opacity} bg-[radial-gradient(ellipse_at_top_left,rgba(24,16,34,0.82)_0%,rgba(24,16,34,0.48)_45%,transparent_75%)]`}
+      />
+      <header
+        className={`fixed top-2 sm:top-4 md:top-8 left-2 sm:left-4 md:left-8 text-white z-50 pointer-events-none transition-opacity motion-reduce:transition-none ${SCROLL.TRANSITION_DURATION} max-w-[90vw] sm:max-w-none ${opacity}`}
       >
-        SCROLL TO RIDE ▼
-      </div>
-    </header>
+        <h1 className="text-3xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tighter leading-tight [text-shadow:0_2px_12px_rgba(0,0,0,0.7)]">
+          M. NURUL ADZAN
+        </h1>
+        <p className="text-base sm:text-base md:text-lg lg:text-xl text-green-300 font-mono mt-1 sm:mt-2 [text-shadow:0_2px_10px_rgba(0,0,0,0.75)]">
+          Fullstack Developer // Touring Enthusiast
+        </p>
+        <div
+          className="mt-1 sm:mt-2 md:mt-3 text-xs sm:text-sm font-medium tracking-wide text-white/90 [text-shadow:0_1px_8px_rgba(0,0,0,0.8)]"
+          aria-label="Scroll to explore"
+        >
+          SCROLL TO RIDE ▼
+        </div>
+      </header>
+    </>
   );
 }
 

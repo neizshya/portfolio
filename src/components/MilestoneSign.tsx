@@ -103,31 +103,39 @@ function SignText({
 
   const titleFontSize = isMobile
     ? titleLength > 45
-      ? 0.26
+      ? 0.27
       : titleLength > 22
-        ? 0.31
-        : 0.38
+        ? 0.32
+        : 0.4
     : titleLength > 55
-      ? 0.33
+      ? 0.4
       : titleLength > 38
-        ? 0.38
-        : 0.45;
+        ? 0.47
+        : 0.56;
+
+  const descriptionFontSize =
+    descLength > 105 ? 0.22 : descLength > 70 ? 0.24 : 0.26;
 
   const fontSize = {
     title: titleFontSize,
-    company: isMobile ? 0.23 : 0.28,
-    description: descLength > 105 ? 0.16 : 0.18,
-    date: isMobile ? 0.2 : 0.2,
+    company: isMobile ? 0.25 : 0.34,
+    description: descriptionFontSize,
+    date: isMobile ? 0.22 : 0.24,
   };
 
-  const titleY = isMobile ? dimensions.height * 0.24 : dimensions.height * 0.28;
+  const isLongTitle = !isMobile && titleLength > 55;
+  const titleY = isMobile ? dimensions.height * 0.24 : dimensions.height * 0.3;
   const companyY = isMobile
-    ? -dimensions.height * 0.12
-    : dimensions.height * 0.05;
-  const descriptionY = -dimensions.height * 0.08;
+    ? -dimensions.height * 0.1
+    : isLongTitle
+      ? dimensions.height * 0.05
+      : dimensions.height * 0.08;
+  const descriptionY = isLongTitle
+    ? -dimensions.height * 0.05
+    : -dimensions.height * 0.02;
   const dateY = isMobile
-    ? -dimensions.height * 0.42
-    : -dimensions.height * 0.44;
+    ? -dimensions.height * 0.39
+    : -dimensions.height * 0.4;
   const textMaxWidth = dimensions.width - (isMobile ? 0.3 : 0.8);
 
   return (
@@ -140,7 +148,7 @@ function SignText({
         anchorY="middle"
         textAlign="center"
         maxWidth={textMaxWidth}
-        lineHeight={1.12}
+        lineHeight={1.08}
         font={FONTS.INTER_BOLD}
       >
         {item.title}
@@ -167,7 +175,7 @@ function SignText({
           anchorY="top"
           maxWidth={dimensions.width - 1.0}
           textAlign="center"
-          lineHeight={1.2}
+          lineHeight={1.24}
         >
           {item.description}
         </Text>
