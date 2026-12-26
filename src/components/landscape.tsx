@@ -377,24 +377,24 @@ function buildSakuraForestData(
       });
     }
 
-    // Smooth curved trunk leaning gently toward the road.
+    // Smooth curved trunk leaning slightly toward the road so boughs (not trunks) arch overhead.
     const trunkHeight = (4.8 + r2 * 0.8) * s;
     const trunkPoints = [
       base.clone(),
       new THREE.Vector3(
-        base.x + inward * (0.22 + r3 * 0.16) * s,
+        base.x + inward * (0.12 + r3 * 0.1) * s,
         trunkHeight * 0.34,
-        base.z + (r1 - 0.5) * 0.35 * s
+        base.z + (r1 - 0.5) * 0.3 * s
       ),
       new THREE.Vector3(
-        base.x + inward * (0.68 + r4 * 0.28) * s,
+        base.x + inward * (0.38 + r4 * 0.18) * s,
         trunkHeight * 0.68,
-        base.z + (r2 - 0.5) * 0.45 * s
+        base.z + (r2 - 0.5) * 0.4 * s
       ),
       new THREE.Vector3(
-        base.x + inward * (1.25 + r3 * 0.55) * s,
+        base.x + inward * (0.72 + r3 * 0.32) * s,
         trunkHeight,
-        base.z + (r4 - 0.5) * 0.55 * s
+        base.z + (r4 - 0.5) * 0.45 * s
       ),
     ];
 
@@ -965,9 +965,15 @@ function GroundPlane({ roadLength }: { roadLength: number }) {
   );
 }
 
-function isBlockingMilestoneSign(side: -1 | 1, z: number): boolean {
+function isBlockingMilestoneSign(
+  side: -1 | 1,
+  z: number,
+  isMobile: boolean
+): boolean {
   const distAlongRoad = -z;
-  if (distAlongRoad < MILESTONE_LAYOUT.START_DISTANCE - 18) return false;
+  const frontClear = isMobile ? 24 : 30;
+  const backClear = 2;
+  if (distAlongRoad < MILESTONE_LAYOUT.START_DISTANCE - frontClear) return false;
   const rel = distAlongRoad - MILESTONE_LAYOUT.START_DISTANCE;
   const nearestIndex = Math.round(rel / MILESTONE_LAYOUT.SPACING);
   if (nearestIndex < 0) return false;
@@ -975,7 +981,10 @@ function isBlockingMilestoneSign(side: -1 | 1, z: number): boolean {
   if (signSide !== side) return false;
   const signDist =
     MILESTONE_LAYOUT.START_DISTANCE + nearestIndex * MILESTONE_LAYOUT.SPACING;
-  return distAlongRoad >= signDist - 18 && distAlongRoad <= signDist + 5;
+  return (
+    distAlongRoad >= signDist - frontClear &&
+    distAlongRoad <= signDist + backClear
+  );
 }
 
 function generateSakuraTrees(
@@ -1010,7 +1019,7 @@ function generateSakuraTrees(
     let xDist = minDist + r3 * (maxDist - minDist);
 
     // Push trunks behind a sign if they fall inside its camera viewing corridor.
-    if (isBlockingMilestoneSign(side, z)) {
+    if (isBlockingMilestoneSign(side, z, isMobile)) {
       const clearOffset = isMobile
         ? LANDSCAPE.TREE.MOBILE_SIGN_CLEAR_OFFSET
         : LANDSCAPE.TREE.SIGN_CLEAR_OFFSET;
