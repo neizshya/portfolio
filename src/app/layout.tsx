@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://m-nurul-a.tech"),
   title: {
     default:
       "Mochamad Nurul Adzan (M. Nurul Adzan) - Fullstack Developer Portfolio",
@@ -75,8 +76,8 @@ export default function RootLayout({
     "@type": "Person",
     name: "Mochamad Nurul Adzan",
     alternateName: ["M. Nurul Adzan", "Nurul Adzan", "Neizshya"],
-    url: "https://neizshya-portfolio.vercel.app",
-    image: "https://neizshya-portfolio.vercel.app/og-image.png",
+    url: "https://m-nurul-a.tech/",
+    image: "https://m-nurul-a.tech/og-image.png",
     jobTitle: "Fullstack Developer",
     description:
       "Fullstack Developer and Touring Enthusiast specializing in React, Next.js, TypeScript, and Three.js",
@@ -101,7 +102,6 @@ export default function RootLayout({
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        <link rel="canonical" href="https://neizshya-portfolio.vercel.app" />
       </head>
       <body>{children}</body>
     </html>

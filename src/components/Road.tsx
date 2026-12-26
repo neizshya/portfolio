@@ -1,5 +1,6 @@
 "use client";
-import React from "react";
+import React, { useEffect, useMemo, useRef } from "react";
+import * as THREE from "three";
 import { ThreeElements } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
 import { useViewport } from "@/hooks";
@@ -48,16 +49,44 @@ function RoadSurface({
   );
 }
 
-function RoadDash({ z }: { z: number }) {
+function RoadDashes({ dashes }: { dashes: { z: number }[] }) {
+  const meshRef = useRef<THREE.InstancedMesh>(null);
+  const geometry = useMemo(
+    () => new THREE.BoxGeometry(ROAD.LANE_WIDTH, 0.02, ROAD.DASH_LENGTH),
+    []
+  );
+
+  useEffect(() => {
+    return () => {
+      geometry.dispose();
+    };
+  }, [geometry]);
+
+  useEffect(() => {
+    const mesh = meshRef.current;
+    if (!mesh) return;
+    const dummy = new THREE.Object3D();
+    dashes.forEach((dash, i) => {
+      dummy.position.set(0, 0.02, dash.z);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    });
+    mesh.instanceMatrix.needsUpdate = true;
+  }, [dashes]);
+
   return (
-    <mesh position={[0, 0.02, z]} receiveShadow>
-      <boxGeometry args={[ROAD.LANE_WIDTH, 0.02, ROAD.DASH_LENGTH]} />
+    <instancedMesh
+      key={dashes.length}
+      ref={meshRef}
+      args={[geometry, undefined, dashes.length]}
+      receiveShadow
+    >
       <meshStandardMaterial
         color={COLORS.ROAD_DASH}
         roughness={0.25}
         metalness={0}
       />
-    </mesh>
+    </instancedMesh>
   );
 }
 
@@ -93,29 +122,20 @@ function EndBillboard({ distance }: { distance: number }) {
 }
 
 function BillboardPoles() {
-  const poleGeometry = (
-    <cylinderGeometry
-      args={[
-        BILLBOARD.POLE_RADIUS,
-        BILLBOARD.POLE_RADIUS,
-        BILLBOARD.POLE_HEIGHT,
-      ]}
-    />
-  );
-  const poleMaterial = (
-    <meshStandardMaterial color={COLORS.POST} roughness={0.5} />
-  );
-
   return (
     <>
-      <mesh position={[-4, BILLBOARD.POLE_HEIGHT / 2, 0]} castShadow>
-        {poleGeometry}
-        {poleMaterial}
-      </mesh>
-      <mesh position={[4, BILLBOARD.POLE_HEIGHT / 2, 0]} castShadow>
-        {poleGeometry}
-        {poleMaterial}
-      </mesh>
+      {[-4, 4].map((x) => (
+        <mesh key={x} position={[x, BILLBOARD.POLE_HEIGHT / 2, 0]} castShadow>
+          <cylinderGeometry
+            args={[
+              BILLBOARD.POLE_RADIUS,
+              BILLBOARD.POLE_RADIUS,
+              BILLBOARD.POLE_HEIGHT,
+            ]}
+          />
+          <meshStandardMaterial color={COLORS.POST} roughness={0.5} />
+        </mesh>
+      ))}
     </>
   );
 }
@@ -188,15 +208,16 @@ export default function Road({
   const totalLength = billboardDistance + SCENE_CONFIG.BUFFER_LENGTH;
   const zPos = (SCENE_CONFIG.BUFFER_LENGTH - billboardDistance) / 2;
 
-  const dashes = generateDashPositions(billboardDistance);
+  const dashes = useMemo(
+    () => generateDashPositions(billboardDistance),
+    [billboardDistance]
+  );
 
   return (
     <group {...props}>
       <RoadSurface width={width} zPos={zPos} totalLength={totalLength} />
 
-      {dashes.map((dash, idx) => (
-        <RoadDash key={idx} z={dash.z} />
-      ))}
+      <RoadDashes dashes={dashes} />
 
       <RoadCurb
         position={[-width / 2 - 0.5, 0.1, zPos]}

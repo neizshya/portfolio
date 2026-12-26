@@ -1,7 +1,8 @@
 "use client";
-import { useRef, useMemo, Suspense } from "react";
+import type { RefObject } from "react";
+import { useRef, useMemo, useEffect, Suspense } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment } from "@react-three/drei";
+import { AdaptiveDpr, Environment, Lightformer } from "@react-three/drei";
 import { MotorcycleModel } from "./MotorcycleModel";
 import { MilestoneSign } from "./MilestoneSign";
 import { SakuraPetals } from "./SakuraPetals";
@@ -9,7 +10,7 @@ import Road from "./Road";
 import * as THREE from "three";
 import { Group } from "three";
 import Landscape from "./landscape";
-import { useViewport, useIsMobile } from "@/hooks";
+import { useViewport, useIsMobile, usePrefersReducedMotion } from "@/hooks";
 import {
   CAMERA,
   LIGHTING,
@@ -44,28 +45,39 @@ function Milestones({ items }: { items: ResumeItem[] }) {
 
 function JourneyCamera() {
   const { isMobile } = useViewport();
+  const appliedModeRef = useRef<boolean | null>(null);
 
   useFrame((state) => {
+    if (appliedModeRef.current === isMobile) return;
+    appliedModeRef.current = isMobile;
+
     const config = isMobile ? CAMERA.MOBILE : CAMERA.DESKTOP;
     state.camera.position.z = config.Z;
     state.camera.position.y = config.Y;
     state.camera.lookAt(0, CAMERA.LOOK_Y, config.LOOK_Z);
+    if (
+      state.camera instanceof THREE.PerspectiveCamera &&
+      state.camera.fov !== config.FOV
+    ) {
+      state.camera.fov = config.FOV;
+      state.camera.updateProjectionMatrix();
+    }
   });
 
   return null;
 }
 
-function BikeWrapper() {
+function BikeWrapper({ reducedMotion }: { reducedMotion: boolean }) {
   const bikeRef = useRef<Group>(null);
 
   useFrame((state) => {
-    if (bikeRef.current) {
-      bikeRef.current.position.z = 0;
-      bikeRef.current.position.y = 0.25;
-      bikeRef.current.rotation.z =
-        Math.sin(state.clock.elapsedTime * ANIMATION.BIKE_WOBBLE_SPEED) *
+    if (!bikeRef.current) return;
+    bikeRef.current.position.z = 0;
+    bikeRef.current.position.y = 0.25;
+    bikeRef.current.rotation.z = reducedMotion
+      ? 0
+      : Math.sin(state.clock.elapsedTime * ANIMATION.BIKE_WOBBLE_SPEED) *
         ANIMATION.BIKE_WOBBLE_AMOUNT;
-    }
   });
 
   return (
@@ -87,37 +99,68 @@ function BikeFallback() {
 }
 
 function WorldMover({
-  scrollProgress,
+  scrollProgressRef,
   travel,
+  reducedMotion,
   children,
 }: {
-  scrollProgress: number;
+  scrollProgressRef: RefObject<number>;
   travel: number;
+  reducedMotion: boolean;
   children: React.ReactNode;
 }) {
   const groupRef = useRef<Group>(null);
-  const targetZ = useRef(0);
   const currentZ = useRef(0);
   const { invalidate } = useThree();
 
+  useEffect(() => {
+    if (!reducedMotion) return;
+    const onScroll = () => invalidate();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [reducedMotion, invalidate]);
+
   useFrame(() => {
-    if (groupRef.current) {
-      const normalizedProgress = Math.max(0, Math.min(1, scrollProgress));
-      targetZ.current = normalizedProgress * travel;
+    if (!groupRef.current) return;
 
-      currentZ.current +=
-        (targetZ.current - currentZ.current) * ANIMATION.SCROLL_LERP_FACTOR;
+    const normalizedProgress = Math.max(
+      0,
+      Math.min(1, scrollProgressRef.current ?? 0)
+    );
+    const targetZ = normalizedProgress * travel;
+    const diff = targetZ - currentZ.current;
 
-      groupRef.current.position.z = currentZ.current;
-      invalidate();
+    if (Math.abs(diff) <= 0.001) {
+      if (diff !== 0) {
+        currentZ.current = targetZ;
+        groupRef.current.position.z = currentZ.current;
+      }
+      return;
     }
+
+    currentZ.current = reducedMotion
+      ? targetZ
+      : currentZ.current + diff * ANIMATION.SCROLL_LERP_FACTOR;
+    groupRef.current.position.z = currentZ.current;
+    invalidate();
   });
 
   return <group ref={groupRef}>{children}</group>;
 }
 
-export default function TouringScene({ scrollProgress }: ScrollProgressProps) {
+interface TouringSceneProps extends ScrollProgressProps {
+  isActive: boolean;
+  onReady?: () => void;
+}
+
+export default function TouringScene({
+  scrollProgressRef,
+  isActive,
+  onReady,
+}: TouringSceneProps) {
   const isMobile = useIsMobile();
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const shouldAnimate = isActive && !prefersReducedMotion;
   const { roadLength, travel, billboardDistance } = getJourneyMetrics(
     milestones.length
   );
@@ -132,9 +175,9 @@ export default function TouringScene({ scrollProgress }: ScrollProgressProps) {
         camera={{ fov: isMobile ? CAMERA.MOBILE.FOV : CAMERA.DESKTOP.FOV }}
         dpr={isMobile ? PERFORMANCE.MOBILE_DPR : PERFORMANCE.DESKTOP_DPR}
         performance={{ min: PERFORMANCE.MIN_PERFORMANCE }}
-        frameloop="demand"
+        frameloop={shouldAnimate ? "always" : "demand"}
         gl={{
-          antialias: true,
+          antialias: !isMobile,
           powerPreference: "high-performance",
           alpha: false,
           stencil: false,
@@ -144,23 +187,50 @@ export default function TouringScene({ scrollProgress }: ScrollProgressProps) {
         }}
         onCreated={({ gl }) => {
           gl.setClearColor(COLORS.SKY_HORIZON);
+          onReady?.();
         }}
       >
+        <AdaptiveDpr />
         <fog attach="fog" args={[COLORS.FOG, 50, 185]} />
         <Suspense fallback={null}>
           <JourneyCamera />
           <SunsetSky />
           <SceneLighting isMobile={isMobile} />
-          <Environment preset="sunset" background={false} />
+          <Environment resolution={64} frames={1} environmentIntensity={0.6}>
+            <Lightformer
+              form="ring"
+              intensity={1.5}
+              color="#ffb685"
+              position={[0, 10, -10]}
+              scale={20}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={0.9}
+              color="#7a6898"
+              position={[0, 15, 10]}
+              rotation={[Math.PI / 2, 0, 0]}
+              scale={[30, 30, 1]}
+            />
+          </Environment>
 
-          <WorldMover scrollProgress={scrollProgress} travel={travel}>
-            <Landscape roadLength={roadLength} />
+          <WorldMover
+            scrollProgressRef={scrollProgressRef}
+            travel={travel}
+            reducedMotion={prefersReducedMotion}
+          >
+            <Landscape
+              roadLength={roadLength}
+              isMobile={isMobile}
+              billboardDistance={billboardDistance}
+            />
             <Road billboardDistance={billboardDistance} />
             <Milestones items={milestones} />
           </WorldMover>
 
           <SakuraPetals isMobile={isMobile} />
-          <BikeWrapper />
+          <BikeWrapper reducedMotion={prefersReducedMotion} />
         </Suspense>
       </Canvas>
     </div>

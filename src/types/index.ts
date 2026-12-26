@@ -1,5 +1,4 @@
-import { Group } from "three";
-import { RefObject } from "react";
+import type { RefObject } from "react";
 
 export interface ResumeItem {
   id?: string;
@@ -31,7 +30,7 @@ export interface Project {
 }
 
 export interface ScrollProgressProps {
-  scrollProgress: number;
+  scrollProgressRef: RefObject<number>;
 }
 
 export interface SignDimensions {
@@ -63,8 +62,6 @@ export interface SceneryData {
   trees: LandscapeObject[];
   buildings: BuildingObject[];
 }
-
-export type GroupRef = RefObject<Group>;
 
 export interface ViewportInfo {
   isMobile: boolean;

@@ -27,7 +27,7 @@ function ProjectLinks({ project }: { project: Project }) {
           href={project.github_link}
           target="_blank"
           rel="noopener noreferrer"
-          className={`flex-1 px-3 sm:px-4 py-2 ${COLORS_CSS.button} text-white ${TEXT.buttonText} rounded-lg ${EFFECTS.transition}`}
+          className={`flex-1 inline-flex items-center justify-center min-h-11 px-3 sm:px-4 py-2 ${COLORS_CSS.button} text-white ${TEXT.buttonText} rounded-lg ${EFFECTS.transition} active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400`}
         >
           GitHub
         </a>
@@ -37,7 +37,7 @@ function ProjectLinks({ project }: { project: Project }) {
           href={project.live_link}
           target="_blank"
           rel="noopener noreferrer"
-          className={`flex-1 px-3 sm:px-4 py-2 ${COLORS_CSS.buttonPrimary} text-white ${TEXT.buttonText} rounded-lg ${EFFECTS.transition}`}
+          className={`flex-1 inline-flex items-center justify-center min-h-11 px-3 sm:px-4 py-2 ${COLORS_CSS.buttonPrimary} text-white ${TEXT.buttonText} rounded-lg ${EFFECTS.transition} active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400`}
         >
           Live Demo
         </a>
@@ -46,7 +46,13 @@ function ProjectLinks({ project }: { project: Project }) {
   );
 }
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({
+  project,
+  isTopRow,
+}: {
+  project: Project;
+  isTopRow: boolean;
+}) {
   return (
     <article
       className={`group ${COLORS_CSS.card} rounded-xl overflow-hidden ${EFFECTS.shadow} ${EFFECTS.transition} ${EFFECTS.hoverLift}`}
@@ -61,6 +67,8 @@ function ProjectCard({ project }: { project: Project }) {
             src={project.image}
             alt={`${project.title} - ${project.description}`}
             fill
+            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+            loading={isTopRow ? "eager" : "lazy"}
             className={`object-cover ${EFFECTS.hoverScale}`}
             itemProp="image"
           />
@@ -69,10 +77,7 @@ function ProjectCard({ project }: { project: Project }) {
 
       <div className={SPACING.cardPadding}>
         <h3
-          className={`${TEXT.cardTitle} ${SPACING.textGap.slice(
-            0,
-            -1
-          )}2 group-hover:text-green-400 ${EFFECTS.transition}`}
+          className={`${TEXT.cardTitle} mb-2 sm:mb-3 group-hover:text-green-400 ${EFFECTS.transition}`}
           itemProp="name"
         >
           {project.title}
@@ -114,16 +119,20 @@ export default function Projects() {
   const projects = projectsData as Project[];
 
   return (
-    <section className={`${LAYOUT.section} ${COLORS_CSS.gradient}`}>
+    <div className={`${LAYOUT.section} ${COLORS_CSS.gradient}`}>
       <div className={LAYOUT.container}>
         <SectionHeader />
 
         <div className={LAYOUT.grid}>
-          {projects.map((project) => (
-            <ProjectCard key={project.id} project={project} />
+          {projects.map((project, index) => (
+            <ProjectCard
+              key={project.id}
+              project={project}
+              isTopRow={index < 3}
+            />
           ))}
         </div>
       </div>
-    </section>
+    </div>
   );
 }
