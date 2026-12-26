@@ -87,6 +87,13 @@ function BikeWrapper({ reducedMotion }: { reducedMotion: boolean }) {
       <Suspense fallback={<BikeFallback />}>
         <MotorcycleModel />
       </Suspense>
+      <pointLight
+        position={[0, 0.72, 1.15]}
+        color="#ff3b30"
+        intensity={1.6}
+        distance={3.6}
+        decay={2}
+      />
     </group>
   );
 }
