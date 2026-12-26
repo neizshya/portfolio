@@ -74,40 +74,26 @@ export function useJourneyScroll(
   useEffect(() => {
     if (typeof window === "undefined") return;
 
-    let ticking = false;
-
     const handleScroll = () => {
-      if (!ticking) {
-        window.requestAnimationFrame(() => {
-          const sceneHeight = window.innerHeight;
-          const journeyScrollHeight = sceneHeight * heightMultiplier;
-          const scrollPosition = window.scrollY;
+      const journeyScrollHeight = window.innerHeight * heightMultiplier;
+      const progress = calculateScrollProgress(
+        window.scrollY,
+        journeyScrollHeight
+      );
 
-          const progress = calculateScrollProgress(
-            scrollPosition,
-            journeyScrollHeight
-          );
-
-          // Cap 3D travel at 95% so the camera parks smoothly while projects enter view.
-          scrollProgressRef.current = Math.min(
-            progress,
-            SCROLL.PROJECTS_SHOW_THRESHOLD
-          );
-          const nextHeaderVisible = progress <= SCROLL.HEADER_HIDE_THRESHOLD;
-          const nextProjectsVisible =
-            progress >= SCROLL.PROJECTS_SHOW_THRESHOLD;
-          setIsHeaderVisible((prev) =>
-            prev === nextHeaderVisible ? prev : nextHeaderVisible
-          );
-          setCanScrollToProjects((prev) =>
-            prev === nextProjectsVisible ? prev : nextProjectsVisible
-          );
-
-          ticking = false;
-        });
-
-        ticking = true;
-      }
+      // Update ref synchronously so R3F useFrame reads the latest scroll position without rAF phase jitter.
+      scrollProgressRef.current = Math.min(
+        progress,
+        SCROLL.PROJECTS_SHOW_THRESHOLD
+      );
+      const nextHeaderVisible = progress <= SCROLL.HEADER_HIDE_THRESHOLD;
+      const nextProjectsVisible = progress >= SCROLL.PROJECTS_SHOW_THRESHOLD;
+      setIsHeaderVisible((prev) =>
+        prev === nextHeaderVisible ? prev : nextHeaderVisible
+      );
+      setCanScrollToProjects((prev) =>
+        prev === nextProjectsVisible ? prev : nextProjectsVisible
+      );
     };
 
     handleScroll();
