@@ -1,7 +1,8 @@
 "use client";
+import type { RefObject } from "react";
 import { useRef, useMemo, useEffect, Suspense } from "react";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Environment } from "@react-three/drei";
+import { AdaptiveDpr, Environment, Lightformer } from "@react-three/drei";
 import { MotorcycleModel } from "./MotorcycleModel";
 import { MilestoneSign } from "./MilestoneSign";
 import { SakuraPetals } from "./SakuraPetals";
@@ -98,47 +99,47 @@ function BikeFallback() {
 }
 
 function WorldMover({
-  scrollProgress,
+  scrollProgressRef,
   travel,
   reducedMotion,
   children,
 }: {
-  scrollProgress: number;
+  scrollProgressRef: RefObject<number>;
   travel: number;
   reducedMotion: boolean;
   children: React.ReactNode;
 }) {
   const groupRef = useRef<Group>(null);
-  const targetZ = useRef(0);
   const currentZ = useRef(0);
   const { invalidate } = useThree();
 
   useEffect(() => {
-    const normalizedProgress = Math.max(0, Math.min(1, scrollProgress));
-    targetZ.current = normalizedProgress * travel;
-
-    if (reducedMotion && groupRef.current) {
-      currentZ.current = targetZ.current;
-      groupRef.current.position.z = currentZ.current;
-    }
-
-    invalidate();
-  }, [scrollProgress, travel, reducedMotion, invalidate]);
+    if (!reducedMotion) return;
+    const onScroll = () => invalidate();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [reducedMotion, invalidate]);
 
   useFrame(() => {
     if (!groupRef.current) return;
 
-    const diff = targetZ.current - currentZ.current;
+    const normalizedProgress = Math.max(
+      0,
+      Math.min(1, scrollProgressRef.current ?? 0)
+    );
+    const targetZ = normalizedProgress * travel;
+    const diff = targetZ - currentZ.current;
+
     if (Math.abs(diff) <= 0.001) {
       if (diff !== 0) {
-        currentZ.current = targetZ.current;
+        currentZ.current = targetZ;
         groupRef.current.position.z = currentZ.current;
       }
       return;
     }
 
     currentZ.current = reducedMotion
-      ? targetZ.current
+      ? targetZ
       : currentZ.current + diff * ANIMATION.SCROLL_LERP_FACTOR;
     groupRef.current.position.z = currentZ.current;
     invalidate();
@@ -148,15 +149,18 @@ function WorldMover({
 }
 
 interface TouringSceneProps extends ScrollProgressProps {
+  isActive: boolean;
   onReady?: () => void;
 }
 
 export default function TouringScene({
-  scrollProgress,
+  scrollProgressRef,
+  isActive,
   onReady,
 }: TouringSceneProps) {
   const isMobile = useIsMobile();
   const prefersReducedMotion = usePrefersReducedMotion();
+  const shouldAnimate = isActive && !prefersReducedMotion;
   const { roadLength, travel, billboardDistance } = getJourneyMetrics(
     milestones.length
   );
@@ -171,9 +175,9 @@ export default function TouringScene({
         camera={{ fov: isMobile ? CAMERA.MOBILE.FOV : CAMERA.DESKTOP.FOV }}
         dpr={isMobile ? PERFORMANCE.MOBILE_DPR : PERFORMANCE.DESKTOP_DPR}
         performance={{ min: PERFORMANCE.MIN_PERFORMANCE }}
-        frameloop={prefersReducedMotion ? "demand" : "always"}
+        frameloop={shouldAnimate ? "always" : "demand"}
         gl={{
-          antialias: true,
+          antialias: !isMobile,
           powerPreference: "high-performance",
           alpha: false,
           stencil: false,
@@ -186,15 +190,33 @@ export default function TouringScene({
           onReady?.();
         }}
       >
+        <AdaptiveDpr />
         <fog attach="fog" args={[COLORS.FOG, 50, 185]} />
         <Suspense fallback={null}>
           <JourneyCamera />
           <SunsetSky />
           <SceneLighting isMobile={isMobile} />
-          <Environment preset="sunset" background={false} />
+          <Environment resolution={64} frames={1} environmentIntensity={0.6}>
+            <Lightformer
+              form="ring"
+              intensity={1.5}
+              color="#ffb685"
+              position={[0, 10, -10]}
+              scale={20}
+              target={[0, 0, 0]}
+            />
+            <Lightformer
+              form="rect"
+              intensity={0.9}
+              color="#7a6898"
+              position={[0, 15, 10]}
+              rotation={[Math.PI / 2, 0, 0]}
+              scale={[30, 30, 1]}
+            />
+          </Environment>
 
           <WorldMover
-            scrollProgress={scrollProgress}
+            scrollProgressRef={scrollProgressRef}
             travel={travel}
             reducedMotion={prefersReducedMotion}
           >

@@ -209,8 +209,8 @@ export const FONTS = {
 } as const;
 
 export const PERFORMANCE = {
-  MOBILE_DPR: [1, 2] as [number, number],
-  DESKTOP_DPR: [1, 2] as [number, number],
+  MOBILE_DPR: [1, 1.5] as [number, number],
+  DESKTOP_DPR: [1, 1.5] as [number, number],
   MIN_PERFORMANCE: 0.5,
 } as const;
 

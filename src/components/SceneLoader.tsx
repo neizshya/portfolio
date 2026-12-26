@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import type { RefObject } from "react";
 import { useCallback, useState } from "react";
 import { useProgress } from "@react-three/drei";
 
@@ -9,10 +10,14 @@ const TouringScene = dynamic(() => import("./TouringScene"), {
 });
 
 interface SceneLoaderProps {
-  scrollProgress: number;
+  scrollProgressRef: RefObject<number>;
+  isActive: boolean;
 }
 
-export default function SceneLoader({ scrollProgress }: SceneLoaderProps) {
+export default function SceneLoader({
+  scrollProgressRef,
+  isActive,
+}: SceneLoaderProps) {
   const [canvasReady, setCanvasReady] = useState(false);
   const { active, progress } = useProgress();
   const isLoading = !canvasReady || active;
@@ -49,7 +54,11 @@ export default function SceneLoader({ scrollProgress }: SceneLoaderProps) {
             : "h-full w-full opacity-100 transition-opacity duration-500 motion-reduce:transition-none"
         }
       >
-        <TouringScene scrollProgress={scrollProgress} onReady={handleReady} />
+        <TouringScene
+          scrollProgressRef={scrollProgressRef}
+          isActive={isActive}
+          onReady={handleReady}
+        />
       </div>
     </div>
   );

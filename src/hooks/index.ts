@@ -1,7 +1,7 @@
 "use client";
 
 import { useThree } from "@react-three/fiber";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { VIEWPORT, SCROLL } from "@/lib/constants";
 import type { ViewportInfo } from "@/types";
 
@@ -67,7 +67,7 @@ export function calculateScrollProgress(
 export function useJourneyScroll(
   heightMultiplier: number = SCROLL.JOURNEY_HEIGHT_MULTIPLIER
 ) {
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const scrollProgressRef = useRef(0);
   const [isHeaderVisible, setIsHeaderVisible] = useState(true);
   const [canScrollToProjects, setCanScrollToProjects] = useState(false);
 
@@ -89,13 +89,19 @@ export function useJourneyScroll(
           );
 
           // Cap 3D travel at 95% so the camera parks smoothly while projects enter view.
-          const frozenProgress = Math.min(
+          scrollProgressRef.current = Math.min(
             progress,
             SCROLL.PROJECTS_SHOW_THRESHOLD
           );
-          setScrollProgress(frozenProgress);
-          setIsHeaderVisible(progress <= SCROLL.HEADER_HIDE_THRESHOLD);
-          setCanScrollToProjects(progress >= SCROLL.PROJECTS_SHOW_THRESHOLD);
+          const nextHeaderVisible = progress <= SCROLL.HEADER_HIDE_THRESHOLD;
+          const nextProjectsVisible =
+            progress >= SCROLL.PROJECTS_SHOW_THRESHOLD;
+          setIsHeaderVisible((prev) =>
+            prev === nextHeaderVisible ? prev : nextHeaderVisible
+          );
+          setCanScrollToProjects((prev) =>
+            prev === nextProjectsVisible ? prev : nextProjectsVisible
+          );
 
           ticking = false;
         });
@@ -111,7 +117,7 @@ export function useJourneyScroll(
   }, [heightMultiplier]);
 
   return {
-    scrollProgress,
+    scrollProgressRef,
     isHeaderVisible,
     canScrollToProjects,
   };

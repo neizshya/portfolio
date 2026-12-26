@@ -1,3 +1,5 @@
+import type { RefObject } from "react";
+
 export interface ResumeItem {
   id?: string;
   title: string;
@@ -28,7 +30,7 @@ export interface Project {
 }
 
 export interface ScrollProgressProps {
-  scrollProgress: number;
+  scrollProgressRef: RefObject<number>;
 }
 
 export interface SignDimensions {

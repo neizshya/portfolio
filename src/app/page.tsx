@@ -38,7 +38,7 @@ function Header({ isVisible }: { isVisible: boolean }) {
 export default function Home() {
   const mainRef = useRef<HTMLElement>(null);
   const { scrollHeightVh } = getJourneyMetrics(milestonesData.length);
-  const { scrollProgress, isHeaderVisible, canScrollToProjects } =
+  const { scrollProgressRef, isHeaderVisible, canScrollToProjects } =
     useJourneyScroll(scrollHeightVh / 100);
 
   const projectsOpacity = canScrollToProjects
@@ -52,7 +52,10 @@ export default function Home() {
         role="presentation"
         aria-label="Interactive 3D touring scene"
       >
-        <SceneLoader scrollProgress={scrollProgress} />
+        <SceneLoader
+          scrollProgressRef={scrollProgressRef}
+          isActive={!canScrollToProjects}
+        />
       </div>
 
       <Header isVisible={isHeaderVisible} />

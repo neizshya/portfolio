@@ -338,9 +338,9 @@ function buildSakuraForestData(
   const trunkTubSeg = isMobile ? 6 : 8;
   const boughTubSeg = isMobile ? 4 : 6;
   const twigTubSeg = isMobile ? 2 : 3;
-  const cardsPerBoughTip = isMobile ? 7 : 12;
-  const cardsPerTwigTip = isMobile ? 5 : 8;
-  const crownCards = isMobile ? 9 : 14;
+  const cardsPerBoughTip = isMobile ? 5 : 9;
+  const cardsPerTwigTip = isMobile ? 3 : 6;
+  const crownCards = isMobile ? 6 : 10;
 
   trees.forEach((tree, tIdx) => {
     const s = tree.scale;
@@ -643,7 +643,7 @@ function SakuraForest({
       >
         <meshStandardMaterial
           map={blossomTexture}
-          alphaTest={0.42}
+          alphaTest={0.45}
           side={THREE.DoubleSide}
           roughness={0.82}
           metalness={0}
@@ -653,81 +653,169 @@ function SakuraForest({
   );
 }
 
-function MachiyaBuilding({ scale }: { scale: number }) {
+interface BuildingAssets {
+  boxGeo: THREE.BoxGeometry;
+  planeGeo: THREE.PlaneGeometry;
+  coneGeo: THREE.ConeGeometry;
+  cylinderGeo: THREE.CylinderGeometry;
+  woodMat: THREE.MeshStandardMaterial;
+  plasterMat: THREE.MeshStandardMaterial;
+  roofMat: THREE.MeshStandardMaterial;
+  vermilionMat: THREE.MeshStandardMaterial;
+  concreteMat: THREE.MeshStandardMaterial;
+  signMat: THREE.MeshStandardMaterial;
+  windowLitMat: THREE.MeshStandardMaterial;
+  windowLitSoftMat: THREE.MeshStandardMaterial;
+  windowDarkMat: THREE.MeshStandardMaterial;
+}
+
+function createBuildingAssets(): BuildingAssets {
+  return {
+    boxGeo: new THREE.BoxGeometry(1, 1, 1),
+    planeGeo: new THREE.PlaneGeometry(1, 1),
+    coneGeo: new THREE.ConeGeometry(1, 1, 4),
+    cylinderGeo: new THREE.CylinderGeometry(0.5, 1, 1, 6),
+    woodMat: new THREE.MeshStandardMaterial({
+      color: COLORS.BUILDING_WOOD,
+      roughness: 0.85,
+    }),
+    plasterMat: new THREE.MeshStandardMaterial({
+      color: COLORS.BUILDING_PLASTER,
+      roughness: 0.85,
+    }),
+    roofMat: new THREE.MeshStandardMaterial({
+      color: COLORS.BUILDING_ROOF,
+      roughness: 0.78,
+    }),
+    vermilionMat: new THREE.MeshStandardMaterial({
+      color: COLORS.BUILDING_VERMILION,
+      roughness: 0.65,
+    }),
+    concreteMat: new THREE.MeshStandardMaterial({
+      color: COLORS.BUILDING_CONCRETE,
+      roughness: 0.88,
+    }),
+    signMat: new THREE.MeshStandardMaterial({
+      color: COLORS.BUILDING_VERMILION,
+      emissive: COLORS.BUILDING_VERMILION,
+      emissiveIntensity: 0.25,
+      roughness: 0.5,
+    }),
+    windowLitMat: new THREE.MeshStandardMaterial({
+      color: COLORS.BUILDING_WINDOW_LIT,
+      emissive: COLORS.BUILDING_WINDOW_LIT,
+      emissiveIntensity: 0.45,
+    }),
+    windowLitSoftMat: new THREE.MeshStandardMaterial({
+      color: COLORS.BUILDING_WINDOW_LIT,
+      emissive: COLORS.BUILDING_WINDOW_LIT,
+      emissiveIntensity: 0.35,
+    }),
+    windowDarkMat: new THREE.MeshStandardMaterial({
+      color: COLORS.BUILDING_WINDOW_DARK,
+    }),
+  };
+}
+
+function disposeBuildingAssets(assets: BuildingAssets) {
+  assets.boxGeo.dispose();
+  assets.planeGeo.dispose();
+  assets.coneGeo.dispose();
+  assets.cylinderGeo.dispose();
+  assets.woodMat.dispose();
+  assets.plasterMat.dispose();
+  assets.roofMat.dispose();
+  assets.vermilionMat.dispose();
+  assets.concreteMat.dispose();
+  assets.signMat.dispose();
+  assets.windowLitMat.dispose();
+  assets.windowLitSoftMat.dispose();
+  assets.windowDarkMat.dispose();
+}
+
+function MachiyaBuilding({
+  scale,
+  assets,
+}: {
+  scale: number;
+  assets: BuildingAssets;
+}) {
   return (
     <group scale={[scale, scale, scale]}>
-      <mesh position={[0, 1.6, 0]} castShadow receiveShadow>
-        <boxGeometry args={[5.4, 3.2, 4.4]} />
-        <meshStandardMaterial color={COLORS.BUILDING_WOOD} roughness={0.85} />
-      </mesh>
-      <mesh position={[0, 4.1, 0]} castShadow receiveShadow>
-        <boxGeometry args={[5.2, 1.9, 4.2]} />
-        <meshStandardMaterial
-          color={COLORS.BUILDING_PLASTER}
-          roughness={0.85}
-        />
-      </mesh>
+      <mesh
+        position={[0, 1.6, 0]}
+        scale={[5.4, 3.2, 4.4]}
+        geometry={assets.boxGeo}
+        material={assets.woodMat}
+      />
+      <mesh
+        position={[0, 4.1, 0]}
+        scale={[5.2, 1.9, 4.2]}
+        geometry={assets.boxGeo}
+        material={assets.plasterMat}
+      />
 
       {/* Sloped tiled roof overhang */}
       <mesh
         position={[0, 5.55, 1.25]}
         rotation={[0.42, 0, 0]}
-        castShadow
-        receiveShadow
-      >
-        <boxGeometry args={[6.4, 0.28, 3.2]} />
-        <meshStandardMaterial color={COLORS.BUILDING_ROOF} roughness={0.75} />
-      </mesh>
+        scale={[6.4, 0.28, 3.2]}
+        geometry={assets.boxGeo}
+        material={assets.roofMat}
+      />
       <mesh
         position={[0, 5.55, -1.25]}
         rotation={[-0.42, 0, 0]}
-        castShadow
-        receiveShadow
-      >
-        <boxGeometry args={[6.4, 0.28, 3.2]} />
-        <meshStandardMaterial color={COLORS.BUILDING_ROOF} roughness={0.75} />
-      </mesh>
-      <mesh position={[0, 6.22, 0]} castShadow>
-        <boxGeometry args={[6.6, 0.35, 0.45]} />
-        <meshStandardMaterial color={COLORS.BUILDING_ROOF} roughness={0.7} />
-      </mesh>
+        scale={[6.4, 0.28, 3.2]}
+        geometry={assets.boxGeo}
+        material={assets.roofMat}
+      />
+      <mesh
+        position={[0, 6.22, 0]}
+        scale={[6.6, 0.35, 0.45]}
+        geometry={assets.boxGeo}
+        material={assets.roofMat}
+      />
 
       {/* Lower wooden eave above shopfront */}
-      <mesh position={[0, 3.15, 2.45]} rotation={[0.22, 0, 0]} castShadow>
-        <boxGeometry args={[5.8, 0.16, 1.1]} />
-        <meshStandardMaterial color={COLORS.BUILDING_ROOF} roughness={0.8} />
-      </mesh>
+      <mesh
+        position={[0, 3.15, 2.45]}
+        rotation={[0.22, 0, 0]}
+        scale={[5.8, 0.16, 1.1]}
+        geometry={assets.boxGeo}
+        material={assets.roofMat}
+      />
 
       {/* Warm dusk-lit shoji windows facing the road */}
-      <mesh position={[-1.3, 1.45, 2.22]}>
-        <planeGeometry args={[1.6, 1.4]} />
-        <meshStandardMaterial
-          color={COLORS.BUILDING_WINDOW_LIT}
-          emissive={COLORS.BUILDING_WINDOW_LIT}
-          emissiveIntensity={0.45}
-        />
-      </mesh>
-      <mesh position={[1.3, 1.45, 2.22]}>
-        <planeGeometry args={[1.6, 1.4]} />
-        <meshStandardMaterial
-          color={COLORS.BUILDING_WINDOW_LIT}
-          emissive={COLORS.BUILDING_WINDOW_LIT}
-          emissiveIntensity={0.45}
-        />
-      </mesh>
-      <mesh position={[0, 4.1, 2.12]}>
-        <planeGeometry args={[2.4, 0.95]} />
-        <meshStandardMaterial
-          color={COLORS.BUILDING_WINDOW_LIT}
-          emissive={COLORS.BUILDING_WINDOW_LIT}
-          emissiveIntensity={0.35}
-        />
-      </mesh>
+      <mesh
+        position={[-1.3, 1.45, 2.22]}
+        scale={[1.6, 1.4, 1]}
+        geometry={assets.planeGeo}
+        material={assets.windowLitMat}
+      />
+      <mesh
+        position={[1.3, 1.45, 2.22]}
+        scale={[1.6, 1.4, 1]}
+        geometry={assets.planeGeo}
+        material={assets.windowLitMat}
+      />
+      <mesh
+        position={[0, 4.1, 2.12]}
+        scale={[2.4, 0.95, 1]}
+        geometry={assets.planeGeo}
+        material={assets.windowLitSoftMat}
+      />
     </group>
   );
 }
 
-function PagodaBuilding({ scale }: { scale: number }) {
+function PagodaBuilding({
+  scale,
+  assets,
+}: {
+  scale: number;
+  assets: BuildingAssets;
+}) {
   const tiers = [
     { y: 1.5, width: 4.8, height: 3.0, roofWidth: 6.4 },
     { y: 4.5, width: 3.8, height: 2.5, roofWidth: 5.3 },
@@ -738,47 +826,46 @@ function PagodaBuilding({ scale }: { scale: number }) {
     <group scale={[scale, scale, scale]}>
       {tiers.map((tier, idx) => (
         <group key={idx} position={[0, tier.y, 0]}>
-          <mesh castShadow receiveShadow>
-            <boxGeometry args={[tier.width, tier.height, tier.width]} />
-            <meshStandardMaterial
-              color={COLORS.BUILDING_PLASTER}
-              roughness={0.85}
-            />
-          </mesh>
-          <mesh position={[0, 0, tier.width / 2 + 0.04]}>
-            <boxGeometry args={[tier.width * 0.85, 0.25, 0.08]} />
-            <meshStandardMaterial
-              color={COLORS.BUILDING_VERMILION}
-              roughness={0.7}
-            />
-          </mesh>
+          <mesh
+            scale={[tier.width, tier.height, tier.width]}
+            geometry={assets.boxGeo}
+            material={assets.plasterMat}
+          />
+          <mesh
+            position={[0, 0, tier.width / 2 + 0.04]}
+            scale={[tier.width * 0.85, 0.25, 0.08]}
+            geometry={assets.boxGeo}
+            material={assets.vermilionMat}
+          />
           <mesh
             position={[0, tier.height / 2 + 0.35, 0]}
             rotation={[0, Math.PI / 4, 0]}
-            castShadow
-            receiveShadow
-          >
-            <coneGeometry args={[tier.roofWidth * 0.72, 1.25, 4]} />
-            <meshStandardMaterial
-              color={COLORS.BUILDING_ROOF}
-              roughness={0.75}
-            />
-          </mesh>
+            scale={[tier.roofWidth * 0.72, 1.25, tier.roofWidth * 0.72]}
+            geometry={assets.coneGeo}
+            material={assets.roofMat}
+          />
         </group>
       ))}
 
-      <mesh position={[0, 9.6, 0]} castShadow>
-        <cylinderGeometry args={[0.08, 0.16, 2.2, 6]} />
-        <meshStandardMaterial
-          color={COLORS.BUILDING_VERMILION}
-          roughness={0.6}
-        />
-      </mesh>
+      <mesh
+        position={[0, 9.6, 0]}
+        scale={[0.16, 2.2, 0.16]}
+        geometry={assets.cylinderGeo}
+        material={assets.vermilionMat}
+      />
     </group>
   );
 }
 
-function UrbanBuilding({ scale, floors }: { scale: number; floors: number }) {
+function UrbanBuilding({
+  scale,
+  floors,
+  assets,
+}: {
+  scale: number;
+  floors: number;
+  assets: BuildingAssets;
+}) {
   const floorHeight = 2.1;
   const totalHeight = floors * floorHeight;
   const width = 4.6;
@@ -786,34 +873,34 @@ function UrbanBuilding({ scale, floors }: { scale: number; floors: number }) {
 
   return (
     <group scale={[scale, scale, scale]}>
-      <mesh position={[0, totalHeight / 2, 0]} castShadow receiveShadow>
-        <boxGeometry args={[width, totalHeight, depth]} />
-        <meshStandardMaterial
-          color={COLORS.BUILDING_CONCRETE}
-          roughness={0.88}
-        />
-      </mesh>
+      <mesh
+        position={[0, totalHeight / 2, 0]}
+        scale={[width, totalHeight, depth]}
+        geometry={assets.boxGeo}
+        material={assets.concreteMat}
+      />
 
       {/* Rooftop parapet and utility box */}
-      <mesh position={[0, totalHeight + 0.25, 0]} castShadow>
-        <boxGeometry args={[width + 0.2, 0.5, depth + 0.2]} />
-        <meshStandardMaterial color={COLORS.BUILDING_ROOF} roughness={0.8} />
-      </mesh>
-      <mesh position={[-0.9, totalHeight + 0.85, -0.5]} castShadow>
-        <boxGeometry args={[1.4, 0.9, 1.3]} />
-        <meshStandardMaterial color={COLORS.BUILDING_ROOF} roughness={0.85} />
-      </mesh>
+      <mesh
+        position={[0, totalHeight + 0.25, 0]}
+        scale={[width + 0.2, 0.5, depth + 0.2]}
+        geometry={assets.boxGeo}
+        material={assets.roofMat}
+      />
+      <mesh
+        position={[-0.9, totalHeight + 0.85, -0.5]}
+        scale={[1.4, 0.9, 1.3]}
+        geometry={assets.boxGeo}
+        material={assets.roofMat}
+      />
 
       {/* Vertical Japanese street sign fascia */}
-      <mesh position={[width / 2 + 0.22, totalHeight * 0.55, depth / 2 - 0.5]}>
-        <boxGeometry args={[0.35, Math.min(3.4, totalHeight * 0.55), 0.75]} />
-        <meshStandardMaterial
-          color={COLORS.BUILDING_VERMILION}
-          emissive={COLORS.BUILDING_VERMILION}
-          emissiveIntensity={0.25}
-          roughness={0.5}
-        />
-      </mesh>
+      <mesh
+        position={[width / 2 + 0.22, totalHeight * 0.55, depth / 2 - 0.5]}
+        scale={[0.35, Math.min(3.4, totalHeight * 0.55), 0.75]}
+        geometry={assets.boxGeo}
+        material={assets.signMat}
+      />
 
       {Array.from({ length: floors }, (_, floorIdx) => {
         const y = floorIdx * floorHeight + 1.15;
@@ -823,18 +910,15 @@ function UrbanBuilding({ scale, floors }: { scale: number; floors: number }) {
             {[-1.2, 0, 1.2].map((wx, wi) => {
               const lit = isLit || wi === 1;
               return (
-                <mesh key={wi} position={[wx, 0, 0]}>
-                  <planeGeometry args={[0.85, 0.95]} />
-                  <meshStandardMaterial
-                    color={
-                      lit
-                        ? COLORS.BUILDING_WINDOW_LIT
-                        : COLORS.BUILDING_WINDOW_DARK
-                    }
-                    emissive={lit ? COLORS.BUILDING_WINDOW_LIT : "#000000"}
-                    emissiveIntensity={lit ? 0.35 : 0}
-                  />
-                </mesh>
+                <mesh
+                  key={wi}
+                  position={[wx, 0, 0]}
+                  scale={[0.85, 0.95, 1]}
+                  geometry={assets.planeGeo}
+                  material={
+                    lit ? assets.windowLitSoftMat : assets.windowDarkMat
+                  }
+                />
               );
             })}
           </group>
@@ -850,12 +934,17 @@ const JapaneseBuilding = ({
   rot,
   variant,
   floors,
-}: BuildingObject) => {
+  assets,
+}: BuildingObject & { assets: BuildingAssets }) => {
   return (
     <group position={pos} rotation={[0, rot, 0]}>
-      {variant === "machiya" && <MachiyaBuilding scale={scale} />}
-      {variant === "pagoda" && <PagodaBuilding scale={scale} />}
-      {variant === "urban" && <UrbanBuilding scale={scale} floors={floors} />}
+      {variant === "machiya" && (
+        <MachiyaBuilding scale={scale} assets={assets} />
+      )}
+      {variant === "pagoda" && <PagodaBuilding scale={scale} assets={assets} />}
+      {variant === "urban" && (
+        <UrbanBuilding scale={scale} floors={floors} assets={assets} />
+      )}
     </group>
   );
 };
@@ -1019,6 +1108,14 @@ export default function Landscape({
     };
   }, [roadLength, isMobile, billboardDistance]);
 
+  const buildingAssets = useMemo(() => createBuildingAssets(), []);
+
+  useEffect(() => {
+    return () => {
+      disposeBuildingAssets(buildingAssets);
+    };
+  }, [buildingAssets]);
+
   return (
     <group>
       <GroundPlane roadLength={roadLength} />
@@ -1026,7 +1123,11 @@ export default function Landscape({
       <SakuraForest trees={scenery.trees} isMobile={isMobile} />
 
       {scenery.buildings.map((data, i) => (
-        <JapaneseBuilding key={`building-${i}`} {...data} />
+        <JapaneseBuilding
+          key={`building-${i}`}
+          {...data}
+          assets={buildingAssets}
+        />
       ))}
     </group>
   );
