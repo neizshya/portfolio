@@ -239,10 +239,10 @@ function SignText({
 
   const titleFontSize = isMobile
     ? titleLength > 45
-      ? 0.25
+      ? 0.2
       : titleLength > 24
-        ? 0.29
-        : 0.37
+        ? 0.27
+        : 0.36
     : titleLength > 50
       ? 0.37
       : titleLength > 28
@@ -254,19 +254,22 @@ function SignText({
 
   const fontSize = {
     title: titleFontSize,
-    company: isMobile ? 0.23 : 0.32,
+    company: isMobile ? (titleLength > 45 ? 0.2 : 0.22) : 0.32,
     description: descriptionFontSize,
-    date: isMobile ? 0.21 : 0.23,
+    date: isMobile ? 0.19 : 0.23,
   };
 
   const isTwoLineTitle = !isMobile && titleLength > 50;
+  const isLongMobileTitle = isMobile && titleLength > 45;
   const titleY = isMobile
-    ? dimensions.height * 0.25
+    ? isLongMobileTitle
+      ? dimensions.height * 0.16
+      : dimensions.height * 0.21
     : isTwoLineTitle
       ? dimensions.height * 0.28
       : dimensions.height * 0.3;
   const companyY = isMobile
-    ? -dimensions.height * 0.12
+    ? -dimensions.height * 0.16
     : isTwoLineTitle
       ? dimensions.height * 0.04
       : dimensions.height * 0.09;
@@ -274,9 +277,9 @@ function SignText({
     ? -dimensions.height * 0.06
     : -dimensions.height * 0.03;
   const dateY = isMobile
-    ? -dimensions.height * 0.38
+    ? -dimensions.height * 0.37
     : -dimensions.height * 0.39;
-  const textMaxWidth = dimensions.width - (isMobile ? 0.45 : 0.9);
+  const textMaxWidth = dimensions.width - (isMobile ? 0.48 : 0.9);
 
   return (
     <group scale={dimensions.scale} position={[0, yPos, 0.085]}>
