@@ -1,6 +1,3 @@
-import { Group } from "three";
-import { RefObject } from "react";
-
 export interface ResumeItem {
   id?: string;
   title: string;
@@ -63,8 +60,6 @@ export interface SceneryData {
   trees: LandscapeObject[];
   buildings: BuildingObject[];
 }
-
-export type GroupRef = RefObject<Group>;
 
 export interface ViewportInfo {
   isMobile: boolean;

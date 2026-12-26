@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useState, useEffect } from "react";
+import { useCallback, useState } from "react";
+import { useProgress } from "@react-three/drei";
 
 const TouringScene = dynamic(() => import("./TouringScene"), {
   ssr: false,
@@ -12,21 +13,31 @@ interface SceneLoaderProps {
 }
 
 export default function SceneLoader({ scrollProgress }: SceneLoaderProps) {
-  const [isLoading, setIsLoading] = useState(true);
+  const [canvasReady, setCanvasReady] = useState(false);
+  const { active, progress } = useProgress();
+  const isLoading = !canvasReady || active;
 
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 1000);
-    return () => clearTimeout(timer);
+  const handleReady = useCallback(() => {
+    setCanvasReady(true);
   }, []);
 
   return (
-    <>
+    <div className="relative h-screen w-full">
       {isLoading && (
-        <div className="h-screen w-full bg-[#2b2233] flex items-center justify-center">
+        <div
+          role="status"
+          aria-live="polite"
+          className="absolute inset-0 z-10 bg-[#2b2233] flex items-center justify-center"
+        >
           <div className="text-center">
-            <div className="inline-block animate-spin rounded-full h-16 w-16 border-t-2 border-b-2 border-amber-300 mb-4"></div>
+            <div
+              className="inline-block animate-spin motion-reduce:animate-none rounded-full h-16 w-16 border-t-2 border-b-2 border-amber-300 mb-4"
+              aria-hidden="true"
+            />
             <p className="text-white text-xl font-mono">
-              Loading Experience...
+              {progress > 0
+                ? `Loading Experience... ${Math.round(progress)}%`
+                : "Loading Experience..."}
             </p>
           </div>
         </div>
@@ -34,12 +45,12 @@ export default function SceneLoader({ scrollProgress }: SceneLoaderProps) {
       <div
         className={
           isLoading
-            ? "opacity-0"
-            : "opacity-100 transition-opacity duration-500"
+            ? "h-full w-full opacity-0"
+            : "h-full w-full opacity-100 transition-opacity duration-500 motion-reduce:transition-none"
         }
       >
-        <TouringScene scrollProgress={scrollProgress} />
+        <TouringScene scrollProgress={scrollProgress} onReady={handleReady} />
       </div>
-    </>
+    </div>
   );
 }

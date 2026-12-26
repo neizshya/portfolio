@@ -36,6 +36,21 @@ export function useIsMobile(): boolean {
   return isMobile;
 }
 
+export function usePrefersReducedMotion(): boolean {
+  const [prefersReduced, setPrefersReduced] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const onChange = () => setPrefersReduced(media.matches);
+    onChange();
+    media.addEventListener("change", onChange);
+    return () => media.removeEventListener("change", onChange);
+  }, []);
+
+  return prefersReduced;
+}
+
 // Deterministic 0..1 generator so scenery positions remain stable across renders.
 export function pseudoRandom(seed: number): number {
   const x = Math.sin(seed) * 10000;

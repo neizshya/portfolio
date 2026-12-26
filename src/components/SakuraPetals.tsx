@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { pseudoRandom } from "@/hooks";
+import { pseudoRandom, usePrefersReducedMotion } from "@/hooks";
 import { PETALS } from "@/lib/constants";
 
 interface PetalState {
@@ -40,7 +40,7 @@ export function SakuraPetals({ isMobile }: { isMobile: boolean }) {
 
   const geometry = useMemo(() => createPetalGeometry(), []);
   const dummy = useMemo(() => new THREE.Object3D(), []);
-  const reducedMotionRef = useRef(false);
+  const prefersReducedMotion = usePrefersReducedMotion();
   const petalsRef = useRef<PetalState[]>([]);
 
   const initialPetals = useMemo<PetalState[]>(() => {
@@ -70,18 +70,6 @@ export function SakuraPetals({ isMobile }: { isMobile: boolean }) {
       };
     });
   }, [count]);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    reducedMotionRef.current = media.matches;
-
-    const onChange = (event: MediaQueryListEvent) => {
-      reducedMotionRef.current = event.matches;
-    };
-    media.addEventListener("change", onChange);
-    return () => media.removeEventListener("change", onChange);
-  }, []);
 
   useEffect(() => {
     const mesh = meshRef.current;
@@ -115,7 +103,7 @@ export function SakuraPetals({ isMobile }: { isMobile: boolean }) {
   useFrame((state, delta) => {
     const mesh = meshRef.current;
     const petals = petalsRef.current;
-    if (!mesh || petals.length === 0 || reducedMotionRef.current) return;
+    if (!mesh || petals.length === 0 || prefersReducedMotion) return;
 
     const dt = Math.min(delta, 0.05);
     const elapsed = state.clock.elapsedTime;

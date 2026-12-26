@@ -1,5 +1,5 @@
 "use client";
-import React from "react";
+import React, { useMemo } from "react";
 import { ThreeElements } from "@react-three/fiber";
 import { Text } from "@react-three/drei";
 import { useViewport } from "@/hooks";
@@ -93,29 +93,20 @@ function EndBillboard({ distance }: { distance: number }) {
 }
 
 function BillboardPoles() {
-  const poleGeometry = (
-    <cylinderGeometry
-      args={[
-        BILLBOARD.POLE_RADIUS,
-        BILLBOARD.POLE_RADIUS,
-        BILLBOARD.POLE_HEIGHT,
-      ]}
-    />
-  );
-  const poleMaterial = (
-    <meshStandardMaterial color={COLORS.POST} roughness={0.5} />
-  );
-
   return (
     <>
-      <mesh position={[-4, BILLBOARD.POLE_HEIGHT / 2, 0]} castShadow>
-        {poleGeometry}
-        {poleMaterial}
-      </mesh>
-      <mesh position={[4, BILLBOARD.POLE_HEIGHT / 2, 0]} castShadow>
-        {poleGeometry}
-        {poleMaterial}
-      </mesh>
+      {[-4, 4].map((x) => (
+        <mesh key={x} position={[x, BILLBOARD.POLE_HEIGHT / 2, 0]} castShadow>
+          <cylinderGeometry
+            args={[
+              BILLBOARD.POLE_RADIUS,
+              BILLBOARD.POLE_RADIUS,
+              BILLBOARD.POLE_HEIGHT,
+            ]}
+          />
+          <meshStandardMaterial color={COLORS.POST} roughness={0.5} />
+        </mesh>
+      ))}
     </>
   );
 }
@@ -188,7 +179,10 @@ export default function Road({
   const totalLength = billboardDistance + SCENE_CONFIG.BUFFER_LENGTH;
   const zPos = (SCENE_CONFIG.BUFFER_LENGTH - billboardDistance) / 2;
 
-  const dashes = generateDashPositions(billboardDistance);
+  const dashes = useMemo(
+    () => generateDashPositions(billboardDistance),
+    [billboardDistance]
+  );
 
   return (
     <group {...props}>

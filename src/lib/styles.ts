@@ -35,7 +35,7 @@ export const COLORS_CSS = {
   card: "bg-gray-800",
   cardImage: "bg-gray-700",
   button: "bg-gray-700 hover:bg-gray-600",
-  buttonPrimary: "bg-green-600 hover:bg-green-500",
+  buttonPrimary: "bg-green-700 hover:bg-green-600",
   badge: "bg-gray-700 text-green-400",
   gradient: "bg-linear-to-b from-gray-900 to-black",
 } as const;

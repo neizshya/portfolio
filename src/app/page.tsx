@@ -11,7 +11,7 @@ function Header({ isVisible }: { isVisible: boolean }) {
 
   return (
     <header
-      className={`fixed top-2 sm:top-4 md:top-8 left-2 sm:left-4 md:left-8 text-white z-50 pointer-events-none drop-shadow-md transition-opacity ${SCROLL.TRANSITION_DURATION} max-w-[90vw] sm:max-w-none ${opacity}`}
+      className={`fixed top-2 sm:top-4 md:top-8 left-2 sm:left-4 md:left-8 text-white z-50 pointer-events-none drop-shadow-md transition-opacity motion-reduce:transition-none ${SCROLL.TRANSITION_DURATION} max-w-[90vw] sm:max-w-none ${opacity}`}
     >
       <h1 className="text-3xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tighter leading-tight">
         M. NURUL ADZAN
@@ -58,7 +58,7 @@ export default function Home() {
       />
 
       <section
-        className={`relative z-20 transition-opacity ${SCROLL.TRANSITION_DURATION} ${projectsOpacity}`}
+        className={`relative z-20 transition-opacity motion-reduce:transition-none ${SCROLL.TRANSITION_DURATION} ${projectsOpacity}`}
         aria-label="Featured Projects"
       >
         <Projects />
