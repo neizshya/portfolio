@@ -1,139 +1,212 @@
 "use client";
-import { LAYOUT, TEXT, SPACING, EFFECTS, COLORS_CSS } from "@/lib/styles";
+import { LAYOUT, TEXT, INTERACTIVE, SURFACE } from "@/lib/styles";
 import type { Project } from "@/types";
 import Image from "next/image";
 import projectsData from "@/data/projects.json";
 
-function TechBadge({ tech }: { tech: string }) {
-  return (
-    <span
-      className={`px-2 sm:px-3 py-1 ${COLORS_CSS.badge} text-xs sm:text-sm rounded-full`}
-    >
-      {tech.trim()}
-    </span>
-  );
+function formatStack(stack: string): string {
+  return stack
+    .split(",")
+    .map((tech) => tech.trim())
+    .filter(Boolean)
+    .join(", ");
 }
 
 function ProjectLinks({ project }: { project: Project }) {
-  const hasGithub = project.github_link && project.github_link.trim() !== "";
-  const hasLive = project.live_link && project.live_link.trim() !== "";
+  const hasGithub = Boolean(project.github_link?.trim());
+  const hasLive = Boolean(project.live_link?.trim());
 
   if (!hasGithub && !hasLive) return null;
 
   return (
-    <div className={`flex ${SPACING.buttonGap}`}>
-      {hasGithub && (
-        <a
-          href={project.github_link}
-          target="_blank"
-          rel="noopener noreferrer"
-          className={`flex-1 inline-flex items-center justify-center min-h-11 px-3 sm:px-4 py-2 ${COLORS_CSS.button} text-white ${TEXT.buttonText} rounded-lg ${EFFECTS.transition} active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400`}
-        >
-          GitHub
-        </a>
-      )}
+    <div className="flex flex-wrap gap-3 mt-6">
       {hasLive && (
         <a
           href={project.live_link}
           target="_blank"
           rel="noopener noreferrer"
-          className={`flex-1 inline-flex items-center justify-center min-h-11 px-3 sm:px-4 py-2 ${COLORS_CSS.buttonPrimary} text-white ${TEXT.buttonText} rounded-lg ${EFFECTS.transition} active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400`}
+          className={`${INTERACTIVE.buttonBase} ${INTERACTIVE.buttonPrimary} ${INTERACTIVE.focus}`}
         >
-          Live Demo
+          View live site
+        </a>
+      )}
+      {hasGithub && (
+        <a
+          href={project.github_link}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={`${INTERACTIVE.buttonBase} ${INTERACTIVE.buttonSecondary} ${INTERACTIVE.focus}`}
+        >
+          Source code
         </a>
       )}
     </div>
   );
 }
 
-function ProjectCard({
-  project,
-  isTopRow,
-}: {
-  project: Project;
-  isTopRow: boolean;
-}) {
-  const isContained = project.image_fit === "contain";
-
+function FeaturedProject({ project }: { project: Project }) {
   return (
     <article
-      className={`group ${COLORS_CSS.card} rounded-xl overflow-hidden ${EFFECTS.shadow} ${EFFECTS.transition} ${EFFECTS.hoverLift}`}
+      className={`grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center pb-14 sm:pb-16 border-b ${SURFACE.rule}`}
       itemScope
       itemType="https://schema.org/CreativeWork"
     >
       <div
-        className={`relative ${SPACING.cardImage} ${isContained ? "bg-white" : COLORS_CSS.cardImage} overflow-hidden`}
+        className={`lg:col-span-7 relative aspect-16/10 ${SURFACE.panel} rounded-xl overflow-hidden border ${SURFACE.rule}`}
       >
         {project.image && (
           <Image
             src={project.image}
             alt={`${project.title} - ${project.description}`}
             fill
-            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
-            loading={isTopRow ? "eager" : "lazy"}
-            className={`${isContained ? "object-contain p-5 sm:p-6" : "object-cover"} ${EFFECTS.hoverScale}`}
+            sizes="(max-width: 1023px) 100vw, 58vw"
+            loading="eager"
+            className="object-cover transition-transform duration-500 ease-out motion-reduce:transition-none hover:scale-[1.03]"
             itemProp="image"
           />
         )}
       </div>
 
-      <div className={SPACING.cardPadding}>
+      <div className="lg:col-span-5">
         <h3
-          className={`${TEXT.cardTitle} mb-2 sm:mb-3 group-hover:text-green-400 ${EFFECTS.transition}`}
+          className="text-2xl sm:text-3xl font-semibold tracking-tight text-[#f4ece4]"
           itemProp="name"
         >
           {project.title}
         </h3>
-
-        <p
-          className={`${TEXT.cardText} ${SPACING.textGap} min-h-10 sm:min-h-12`}
-          itemProp="description"
-        >
+        <p className={`${TEXT.body} mt-3`} itemProp="description">
           {project.description}
         </p>
-
-        <div className={SPACING.textGap}>
-          <div className="flex flex-wrap gap-2" itemProp="keywords">
-            {project.tech_stack.split(",").map((tech, index) => (
-              <TechBadge key={index} tech={tech} />
-            ))}
-          </div>
-        </div>
-
+        <p className={`${TEXT.meta} mt-4 text-[#f29b63]`} itemProp="keywords">
+          {formatStack(project.tech_stack)}
+        </p>
         <ProjectLinks project={project} />
       </div>
     </article>
   );
 }
 
-function SectionHeader() {
+function ShowcaseProject({ project }: { project: Project }) {
   return (
-    <div className={`text-center ${SPACING.sectionTitle}`}>
-      <h2 className={`${TEXT.heading} mb-3 sm:mb-4`}>Featured Projects</h2>
-      <p className={TEXT.subheading}>
-        A selection of projects I&apos;ve worked on
+    <article
+      className="flex flex-col"
+      itemScope
+      itemType="https://schema.org/CreativeWork"
+    >
+      <div
+        className={`relative aspect-16/10 ${SURFACE.panel} rounded-xl overflow-hidden border ${SURFACE.rule}`}
+      >
+        {project.image && (
+          <Image
+            src={project.image}
+            alt={`${project.title} - ${project.description}`}
+            fill
+            sizes="(max-width: 767px) 100vw, 50vw"
+            loading="eager"
+            className="object-cover transition-transform duration-500 ease-out motion-reduce:transition-none hover:scale-[1.03]"
+            itemProp="image"
+          />
+        )}
+      </div>
+
+      <h3 className={`${TEXT.itemTitle} mt-5`} itemProp="name">
+        {project.title}
+      </h3>
+      <p className={`${TEXT.body} mt-2`} itemProp="description">
+        {project.description}
       </p>
-    </div>
+      <p className={`${TEXT.meta} mt-3`} itemProp="keywords">
+        {formatStack(project.tech_stack)}
+      </p>
+      <ProjectLinks project={project} />
+    </article>
+  );
+}
+
+function SystemRow({ project }: { project: Project }) {
+  return (
+    <article
+      className={`grid grid-cols-[76px_1fr] sm:grid-cols-[120px_1fr] gap-x-4 sm:gap-x-7 gap-y-3 sm:gap-y-1.5 items-center sm:items-start py-6 border-t ${SURFACE.rule}`}
+      itemScope
+      itemType="https://schema.org/CreativeWork"
+    >
+      <div className="relative h-12 sm:h-[72px] sm:row-span-2 bg-white rounded-lg overflow-hidden">
+        {project.image && (
+          <Image
+            src={project.image}
+            alt={`${project.title} - ${project.description}`}
+            fill
+            sizes="(max-width: 639px) 76px, 120px"
+            loading="lazy"
+            className="object-contain p-1.5 sm:p-2.5"
+            itemProp="image"
+          />
+        )}
+      </div>
+
+      <div className="min-w-0 flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-0.5 sm:gap-4">
+        <h3
+          className="text-lg sm:text-xl font-semibold tracking-tight text-[#f4ece4]"
+          itemProp="name"
+        >
+          {project.title}
+        </h3>
+        <p className={`${TEXT.meta} shrink-0`} itemProp="keywords">
+          {formatStack(project.tech_stack)}
+        </p>
+      </div>
+
+      <p
+        className={`col-span-2 sm:col-span-1 sm:col-start-2 ${TEXT.body}`}
+        itemProp="description"
+      >
+        {project.description}
+      </p>
+    </article>
   );
 }
 
 export default function Projects() {
-  const projects = projectsData as Project[];
+  const projects = [...(projectsData as Project[])].sort(
+    (a, b) => a.order - b.order
+  );
+  const screenshots = projects.filter((p) => p.image_fit !== "contain");
+  const systems = projects.filter((p) => p.image_fit === "contain");
+  const [featured, ...secondary] = screenshots;
 
   return (
-    <div className={`${LAYOUT.section} ${COLORS_CSS.gradient}`}>
+    <div className={`${LAYOUT.section} ${SURFACE.band}`}>
       <div className={LAYOUT.container}>
-        <SectionHeader />
-
-        <div className={LAYOUT.grid}>
-          {projects.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              project={project}
-              isTopRow={index < 3}
-            />
-          ))}
+        <div className="mb-12 sm:mb-16">
+          <h2 className={TEXT.heading}>Selected projects</h2>
+          <p className={`${TEXT.subheading} mt-3`}>
+            Web applications and internal platforms built for local commerce and
+            public-sector teams.
+          </p>
         </div>
+
+        {featured && <FeaturedProject project={featured} />}
+
+        {secondary.length > 0 && (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-12 pt-14 sm:pt-16">
+            {secondary.map((project) => (
+              <ShowcaseProject key={project.id} project={project} />
+            ))}
+          </div>
+        )}
+
+        {systems.length > 0 && (
+          <div className="mt-20 sm:mt-24">
+            <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-[#f4ece4] mb-4">
+              Institutional and learning platforms
+            </h3>
+            <div className={`border-b ${SURFACE.rule}`}>
+              {systems.map((project) => (
+                <SystemRow key={project.id} project={project} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

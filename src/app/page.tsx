@@ -22,7 +22,7 @@ function Header({ isVisible }: { isVisible: boolean }) {
         <h1 className="text-3xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tighter leading-tight [text-shadow:0_2px_12px_rgba(0,0,0,0.7)]">
           M. NURUL ADZAN
         </h1>
-        <p className="text-base sm:text-base md:text-lg lg:text-xl text-green-300 font-mono mt-1 sm:mt-2 [text-shadow:0_2px_10px_rgba(0,0,0,0.75)]">
+        <p className="text-base sm:text-base md:text-lg lg:text-xl text-[#ffd4b0] font-medium mt-1 sm:mt-2 [text-shadow:0_2px_10px_rgba(0,0,0,0.75)]">
           Fullstack Developer
         </p>
         <div
@@ -76,23 +76,31 @@ export default function Home() {
 
         <Experience />
 
-        <footer className="bg-black pb-12 px-4 sm:px-6 lg:px-8 text-center text-sm text-gray-400">
-          <div className="max-w-7xl mx-auto pt-8 border-t border-gray-800 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-6">
-            <span>&copy; 2026 M. Nurul Adzan</span>
-            <a
-              href="https://github.com/neizshya"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-gray-300 hover:text-green-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400"
-            >
-              GitHub
-            </a>
-            <a
-              href="https://m-nurul-a.cv/"
-              className="text-gray-300 hover:text-green-400 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-400"
-            >
-              m-nurul-a.cv
-            </a>
+        <footer className="bg-[#1b1522] pb-14 px-5 sm:px-8 lg:px-10 text-sm text-[#c2b4be]">
+          <div className="max-w-6xl mx-auto pt-8 border-t border-[#3f3142] flex flex-col sm:flex-row items-center justify-between gap-4">
+            <span>M. Nurul Adzan</span>
+            <div className="flex flex-wrap items-center justify-center gap-6">
+              <a
+                href="mailto:nurul.adzan24@gmail.com"
+                className="min-h-11 inline-flex items-center text-[#f4ece4] hover:text-[#f29b63] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f29b63]"
+              >
+                nurul.adzan24@gmail.com
+              </a>
+              <a
+                href="https://github.com/neizshya"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="min-h-11 inline-flex items-center text-[#f4ece4] hover:text-[#f29b63] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f29b63]"
+              >
+                GitHub
+              </a>
+              <a
+                href="https://m-nurul-a.cv/"
+                className="min-h-11 inline-flex items-center text-[#f4ece4] hover:text-[#f29b63] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f29b63]"
+              >
+                m-nurul-a.cv
+              </a>
+            </div>
           </div>
         </footer>
       </div>
