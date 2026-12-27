@@ -1,41 +1,33 @@
 /**
- * Shared CSS class utilities for consistent styling
+ * Shared layout and visual tokens aligned with the 3D dusk-sunset palette.
  */
 
 export const LAYOUT = {
-  container: "max-w-7xl mx-auto",
-  section: "min-h-screen py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8",
-  grid: "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8",
+  container: "max-w-6xl mx-auto",
+  section: "py-20 sm:py-24 md:py-28 px-5 sm:px-8 lg:px-10",
 } as const;
 
 export const TEXT = {
-  heading: "text-3xl sm:text-4xl md:text-5xl font-bold text-white",
-  subheading: "text-base sm:text-lg md:text-xl text-gray-400",
-  cardTitle: "text-xl sm:text-2xl font-bold text-white",
-  cardText: "text-sm sm:text-base text-gray-400",
-  buttonText: "text-center text-sm sm:text-base",
+  heading:
+    "text-3xl sm:text-4xl md:text-[2.75rem] font-semibold tracking-tight leading-[1.1] text-[#f4ece4]",
+  subheading: "text-base sm:text-lg text-[#c2b4be] leading-relaxed max-w-[60ch]",
+  itemTitle: "text-xl sm:text-2xl font-semibold tracking-tight text-[#f4ece4]",
+  body: "text-sm sm:text-base text-[#c2b4be] leading-relaxed max-w-[62ch]",
+  meta: "text-xs sm:text-sm text-[#c2b4be]",
 } as const;
 
-export const SPACING = {
-  sectionTitle: "mb-8 sm:mb-12 md:mb-16",
-  cardPadding: "p-4 sm:p-6",
-  cardImage: "h-40 sm:h-48",
-  textGap: "mb-3 sm:mb-4",
-  buttonGap: "gap-3 sm:gap-4",
+export const INTERACTIVE = {
+  focus:
+    "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f29b63]",
+  buttonBase:
+    "inline-flex items-center justify-center min-h-11 px-5 py-2.5 text-sm font-medium rounded-lg transition-colors motion-reduce:transition-none active:scale-[0.98]",
+  buttonPrimary: "bg-[#f29b63] hover:bg-[#f6b184] text-[#1b1522]",
+  buttonSecondary: "bg-[#352a3f] hover:bg-[#463752] text-[#f4ece4]",
 } as const;
 
-export const EFFECTS = {
-  transition: "transition-all duration-300",
-  hoverLift: "hover:-translate-y-2",
-  hoverScale: "group-hover:scale-110 transition-transform duration-300",
-  shadow: "shadow-lg hover:shadow-2xl",
-} as const;
-
-export const COLORS_CSS = {
-  card: "bg-gray-800",
-  cardImage: "bg-gray-700",
-  button: "bg-gray-700 hover:bg-gray-600",
-  buttonPrimary: "bg-green-700 hover:bg-green-600",
-  badge: "bg-gray-700 text-green-400",
-  gradient: "bg-linear-to-b from-gray-900 to-black",
+export const SURFACE = {
+  canvas: "bg-[#1b1522]",
+  band: "bg-linear-to-b from-[#2b2233] via-[#211929] to-[#1b1522]",
+  panel: "bg-[#261e2f]",
+  rule: "border-[#3f3142]",
 } as const;

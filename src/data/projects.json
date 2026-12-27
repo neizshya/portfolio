@@ -54,7 +54,7 @@
   {
     "id": "6",
     "title": "Simfoni",
-    "description": "Aplikasi pengarsipan laporan hasil pelatihan sebagai referensi pengembangan inovasi dan penyusunan kebijakan ASN berkelanjutan",
+    "description": "Aplikasi pengarsipan laporan hasil pelatihan sebagai referensi pengembangan inovasi dan penyusunan kebijakan ASN berkelanjutan.",
     "image": "/project/simfoni.webp",
     "image_fit": "contain",
     "tech_stack": "Next.js, Oracle",

@@ -1,58 +1,38 @@
-import { TEXT, SPACING, COLORS_CSS } from "@/lib/styles";
+import { LAYOUT, TEXT, SURFACE } from "@/lib/styles";
 import type { ResumeItem } from "@/types";
 import milestonesData from "@/data/milestones.json";
 
-const TYPE_STYLES: Record<string, { label: string; dot: string; badge: string }> =
-  {
-    education: {
-      label: "Education",
-      dot: "bg-amber-300",
-      badge: "bg-amber-400/15 text-amber-300",
-    },
-    work: {
-      label: "Work",
-      dot: "bg-green-400",
-      badge: "bg-green-400/15 text-green-400",
-    },
-    future: {
-      label: "Next",
-      dot: "bg-sky-300",
-      badge: "bg-sky-400/15 text-sky-300",
-    },
-  };
+const TYPE_LABELS: Record<string, string> = {
+  education: "Education",
+  work: "Work",
+  future: "Next",
+};
 
-function TimelineItem({ item }: { item: ResumeItem }) {
-  const style = TYPE_STYLES[item.type ?? "work"] ?? TYPE_STYLES.work;
+function TimelineRow({ item }: { item: ResumeItem }) {
+  const typeLabel = TYPE_LABELS[item.type ?? "work"] ?? "Work";
+  const isCurrent = item.type === "future";
 
   return (
-    <li className="relative pl-8 sm:pl-10 pb-8 last:pb-0">
-      <span
-        aria-hidden="true"
-        className={`absolute left-0 top-6 h-3 w-3 -translate-x-[7px] rounded-full ring-4 ring-black ${style.dot}`}
-      />
-      <article
-        className={`${COLORS_CSS.card} rounded-xl ${SPACING.cardPadding} shadow-lg`}
-      >
-        <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <time className="text-xs sm:text-sm font-mono text-gray-300">
-            {item.date}
-          </time>
-          <span
-            className={`px-2.5 py-0.5 text-xs font-medium rounded-full ${style.badge}`}
-          >
-            {style.label}
-          </span>
-        </div>
+    <li className={`grid grid-cols-1 sm:grid-cols-[150px_1fr] gap-2 sm:gap-8 py-7 border-t ${SURFACE.rule}`}>
+      <div className="flex sm:flex-col items-baseline sm:items-start justify-between sm:justify-start gap-2">
+        <time className="text-sm tabular-nums text-[#c2b4be]">{item.date}</time>
+        <span
+          className={`text-xs font-medium ${
+            isCurrent ? "text-[#f29b63]" : "text-[#c2b4be]"
+          }`}
+        >
+          {typeLabel}
+        </span>
+      </div>
 
-        <h3 className="text-lg sm:text-xl font-bold text-white leading-snug">
+      <article className="min-w-0">
+        <h3 className="text-lg sm:text-xl font-semibold tracking-tight text-[#f4ece4] leading-snug">
           {item.title}
         </h3>
-        <p className="text-sm sm:text-base font-medium text-green-400 mt-1">
+        <p className="text-sm sm:text-base font-medium text-[#f29b63] mt-1">
           {item.company}
         </p>
-        <p className={`${TEXT.cardText} mt-2 leading-relaxed`}>
-          {item.description}
-        </p>
+        <p className={`${TEXT.body} mt-2.5`}>{item.description}</p>
       </article>
     </li>
   );
@@ -64,21 +44,27 @@ export default function Experience() {
   return (
     <section
       aria-labelledby="experience-heading"
-      className="bg-black py-12 sm:py-16 md:py-20 px-4 sm:px-6 lg:px-8"
+      className={`${LAYOUT.section} ${SURFACE.canvas}`}
     >
-      <div className="max-w-4xl mx-auto">
-        <div className={`text-center ${SPACING.sectionTitle}`}>
-          <h2 id="experience-heading" className={`${TEXT.heading} mb-3 sm:mb-4`}>
-            Experience &amp; Education
+      <div
+        className={`${LAYOUT.container} grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12`}
+      >
+        <div className="lg:col-span-4 lg:sticky lg:top-16 self-start">
+          <h2 id="experience-heading" className={TEXT.heading}>
+            Experience and Education
           </h2>
-          <p className={TEXT.subheading}>
-            Timeline of my academic background and development experience
-          </p>
+          {/* <p className={`${TEXT.subheading} mt-3`}>
+            Background across university study, front-end internships, and
+            full-stack work on public-sector systems.
+          </p> */}
         </div>
 
-        <ol className="relative border-l-2 border-gray-700 ml-2">
+        <ol className={`lg:col-span-8 border-b ${SURFACE.rule}`}>
           {items.map((item, index) => (
-            <TimelineItem key={item.id ?? `${item.title}-${index}`} item={item} />
+            <TimelineRow
+              key={item.id ?? `${item.title}-${index}`}
+              item={item}
+            />
           ))}
         </ol>
       </div>
